@@ -3,107 +3,75 @@
 // tags, tools, links, versions, sub-items, the supplementary images array — all of
 // that lives on the detail page only (§6). The card's job is to make someone want to
 // click, not tell the whole story.
+//
+// Laid out as a row (small thumbnail beside the text). The whole row is clickable, and
+// hovering it raises a panel behind it while dimming the others.
 import { Image } from 'astro:assets';
-import StatusDot from './StatusDot.svelte';
 import { getBlockAsset } from '../lib/blockAssets';
 import { withBase } from '../lib/url';
+import { formatDateRange } from '../lib/dates';
 
 interface Props {
   block: {
     slug: string;
     title: string;
     cardSummary: string;
-    status: 'ongoing' | 'paused' | 'completed';
+    dateStart: string;
+    dateEnd?: string;
+    affiliation: string;
     heroImage: { src: string; alt: string };
   };
-  // Fun easter egg, direct instruction: "next to the title... only every other one" —
-  // index.astro decides which cards get true (alternating), rather than this
-  // component guessing its own position in a list it doesn't otherwise know about.
-  showKonamiHint?: boolean;
 }
 
-const { block, showKonamiHint = false } = Astro.props;
+const { block } = Astro.props;
 const heroAsset = getBlockAsset(block.slug, block.heroImage.src);
 const href = withBase(`projects/${block.slug}/`);
+// The last word is split off so it can be kept on the same line as the arrow.
+const words = block.title.split(' ');
+const lastWord = words.pop();
+const leadingWords = words.map((w) => `${w} `).join('');
 ---
 
-<article class="project-card" data-reveal>
-  <a class="card-image-link" href={href} tabindex="-1" aria-hidden="true">
-    <Image
-      src={heroAsset}
-      alt={block.heroImage.alt}
-      width={1400}
-      height={820}
-      class="card-image"
-    />
-  </a>
-  <div class="card-body">
-    <StatusDot status={block.status} />
-    <h3 class="card-title">
-      <a href={href}>{block.title}</a>
-      {
-        showKonamiHint && (
-          // Nested inside .card-title so it inherits the card's own reveal-animation
-          // opacity (see the shared-base comment in global.css) — can't render even
-          // translucently before the card has slid into view.
-          <p class="konami-hint konami-hint--card" aria-hidden="true">
-            konami code?
-          </p>
-        )
-      }
-    </h3>
-    <p class="card-summary">{block.cardSummary}</p>
-    <a class="learn-more" href={href}>Learn More →</a>
-  </div>
-</article>
+{/* The wrapper owns the scroll-reveal and the card owns the hover dimming, so the two
+    opacity effects don't overwrite each other. */}
+<div class="card-reveal" data-reveal>
+  <article class="project-card">
+    <Image src={heroAsset} alt={block.heroImage.alt} width={400} height={234} class="card-image" />
+    <div class="card-body">
+      <h3 class="card-title">
+        <a href={href}>
+          {leadingWords}<span class="title-end">{lastWord} <span class="arrow" aria-hidden="true">↗</span></span>
+        </a>
+      </h3>
+      <p class="card-summary">{block.cardSummary}</p>
+      <p class="card-meta">{formatDateRange(block.dateStart, block.dateEnd)}</p>
+      <p class="card-meta">{block.affiliation}</p>
+    </div>
+  </article>
+</div>
 
 <style>
-  .project-card {
-    /* DD_v2.1.md §4.4 — sizing now comes from the parent grid's column track (see
-       index.astro's .project-list), not from the card centering itself as a single
-       stacked column (that was v2's layout). */
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Slide in from the side rather than up — left-column cards (odd position in DOM
-     order, matching the 2-col grid's left track) come from the left, right-column
-     (even) from the right, so they read as entering from either side of the page
-     rather than all sharing one direction. Small distance + ease-out curve on
-     purpose: a minor ramp-in, not a swoop. Replayable (see index.astro's script) —
-     this same transition runs in reverse when .is-visible is removed, so sliding back
-     out needs no separate rule. */
-  .project-card[data-reveal] {
+  .card-reveal[data-reveal] {
     opacity: 0;
+    transform: translateX(28px);
     transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1), transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* :where() keeps these at the same specificity as [data-reveal] itself — without it,
-     :nth-child adds enough specificity to beat .is-visible's transform:none below, so
-     revealed cards would fade in but stay stuck at their offset forever. */
-  .project-card[data-reveal]:where(:nth-child(odd)) {
-    transform: translateX(-28px);
-  }
-
-  .project-card[data-reveal]:where(:nth-child(even)) {
-    transform: translateX(28px);
-  }
-
-  .project-card.is-visible {
+  .card-reveal[data-reveal].is-visible {
     opacity: 1;
     transform: none;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .project-card[data-reveal] {
-      transition: none;
-    }
-  }
-
-  .card-image-link {
-    display: block;
+  .project-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 1.25rem;
+    align-items: start;
+    padding: 1.25rem;
+    border: 1px solid transparent;
     border-radius: 10px;
-    overflow: hidden;
+    transition: opacity 200ms ease, background 200ms ease, border-color 200ms ease;
   }
 
   .card-image {
@@ -111,15 +79,12 @@ const href = withBase(`projects/${block.slug}/`);
     height: auto;
     aspect-ratio: 1400 / 820;
     object-fit: cover;
-  }
-
-  .card-body {
-    padding: 1.25rem 0.25rem 0;
+    border-radius: 6px;
   }
 
   .card-title {
-    margin: 0.6rem 0 0.4rem;
-    font-size: 1.4rem;
+    margin: 0 0 0.4rem;
+    font-size: 1.15rem;
   }
 
   .card-title a {
@@ -127,38 +92,68 @@ const href = withBase(`projects/${block.slug}/`);
     color: var(--page-text);
   }
 
-  .card-title a:hover {
-    color: var(--accent);
+  /* Stretches the title link over the whole card. */
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
   }
 
-  /* Inline next to the title rather than a block below it — "next to" per direct
-     instruction. font-size is independent of the title's own 1.4rem (a proportional
-     em-based size here would scale with it awkwardly) and vertical-align nudges it
-     onto the title's own baseline instead of its natural text-top alignment. */
-  .konami-hint--card {
-    display: inline;
-    margin: 0 0 0 0.6rem;
-    font-size: 0.7rem;
-    vertical-align: middle;
+  .title-end {
+    white-space: nowrap;
+  }
+
+  .arrow {
+    display: inline-block;
+    transition: transform 200ms ease;
   }
 
   .card-summary {
-    margin: 0 0 0.9rem;
+    margin: 0 0 0.7rem;
     color: var(--page-text-dim);
-    max-width: 60ch;
+    font-size: 0.95rem;
+    line-height: 1.55;
   }
 
-  .learn-more {
-    display: inline-block;
+  .card-meta {
+    margin: 0.2rem 0 0;
+    color: var(--page-text-dim);
+    font-size: 0.78rem;
+  }
+
+  .project-card:hover,
+  .project-card:focus-within {
+    background: var(--card-hover-bg);
+    border-color: var(--card-hover-border);
+  }
+
+  .project-card:hover .card-title a,
+  .project-card:focus-within .card-title a {
     color: var(--accent);
-    text-decoration: none;
-    font-size: 0.9rem;
-    border-bottom: 1px solid transparent;
-    transition: border-color 150ms ease, color 150ms ease;
   }
 
-  .learn-more:hover {
-    color: var(--accent-soft);
-    border-color: currentColor;
+  .project-card:hover .arrow,
+  .project-card:focus-within .arrow {
+    transform: translate(3px, -3px);
+  }
+
+  @media (hover: hover) and (min-width: 901px) {
+    :global(.project-list:hover) .project-card:not(:hover) {
+      opacity: 0.5;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .project-card {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-reveal[data-reveal],
+    .arrow {
+      transition: none;
+    }
   }
 </style>

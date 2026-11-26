@@ -1,9 +1,9 @@
 ---
 title: "CAD Car"
 slug: "cad-car"
-status: "ongoing"
+affiliation: "Independent"
 priority: 1
-dateStart: "2023-08"
+dateStart: "2025-11"
 typeTags: ["project"]
 topicTags: ["mechanical-design", "fluids-aero"]
 cardSummary: "[Placeholder] A student-built formula car, redesigned every season."

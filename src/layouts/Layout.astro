@@ -1,6 +1,6 @@
 ---
 // DD_v2.1.md §2.2 (carried from v2, unchanged): single shared layout wrapping every
-// page, so background and nav persist across navigation. §5.1: the constellation
+// page, so the background persists across navigation. §5.1: the constellation
 // starfield is fully replaced by the reactive halftone background. The custom "ship
 // of the imagination" cursor (previously CursorSystem.svelte here) was removed per
 // direct instruction — plain native cursor sitewide now.
@@ -8,10 +8,7 @@
 // whole site's headings/nav.
 import '../styles/global.css';
 import ReactiveHalftoneBackground from '../components/ReactiveHalftoneBackground.svelte';
-import KonamiEasterEgg from '../components/KonamiEasterEgg.svelte';
 import StaticModeToggle from '../components/StaticModeToggle.svelte';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
 
 interface Props {
   title: string;
@@ -34,12 +31,9 @@ const { title } = Astro.props;
   </head>
   <body>
     <ReactiveHalftoneBackground client:load />
-    <KonamiEasterEgg client:load />
     <StaticModeToggle client:load />
     <div class="page-content">
-      <Nav />
       <slot />
-      <Footer />
     </div>
   </body>
 </html>

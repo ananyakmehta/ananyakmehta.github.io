@@ -2,7 +2,7 @@
   // Reusable "nerd numbers" collapsible aside — direct instruction: an optional
   // per-section dropdown for extra detail/stats, default retracted (flipped from an
   // earlier default-expanded pass per direct feedback), that expands/retracts on
-  // click, in a distinct (light blue) color from the regular body text, and built to
+  // click, in a distinct (light red) color from the regular body text, and built to
   // scale to any project's sections rather than being specific to one. Driven
   // entirely by the `sections[].nerdNumbers` field in the content collection (see
   // src/content.config.ts) — ProjectDetail.astro renders one of these per section
@@ -48,14 +48,14 @@
     font-size: 0.85rem;
     font-weight: 600;
     /* Distinct from the surrounding white/dim body text per direct instruction — a
-       very light blue, defined once in global.css so every instance of this
+       very light red, defined once in global.css so every instance of this
        component (any project, any section) stays in sync. */
-    color: var(--nerd-blue);
+    color: var(--nerd-text);
     cursor: pointer;
   }
 
   .toggle:hover {
-    color: var(--nerd-blue-hover);
+    color: var(--nerd-text-hover);
   }
 
   .chevron {
@@ -82,11 +82,19 @@
 
   .body-inner {
     overflow: hidden;
+    transition: visibility 250ms;
+  }
+
+  /* Collapsed text is only clipped, so it still has a box on the page. Hiding it lets the
+     background grid (which steers around visible text) fill that space, and keeps it
+     away from screen readers. */
+  .body-wrap.collapsed .body-inner {
+    visibility: hidden;
   }
 
   .body-wrap :global(p) {
     margin: 0.6rem 0 0;
-    color: var(--nerd-blue);
+    color: var(--nerd-text);
     line-height: 1.6;
   }
 

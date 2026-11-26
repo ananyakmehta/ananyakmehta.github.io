@@ -1,5 +1,11 @@
 \------------ TORQUE ML \------------
 
+HEADER LINKS
+
+All code can be found here: https://github.com/ananyakmehta/MLforKneeInstability
+
+The full project notebook can be found here: https://docs.google.com/document/d/1YoAQugiUd8sRVcvxO3cbhCyYpxY1gMb8A0GtmLoq_g8/edit?usp=sharing
+
 TOP DESCRIPTION
 
 I built an ML pipeline that predicts joint torque from motion (joint kinematics) alone using OpenSim musculoskeletal simulation to generate biomechanically realistic training data across four injury-risk severity levels. The goal here wasn’t really the prediction itself, but to use ML’s inference capability as a marker of relative significance for joint kinematics vs. joint torque. A 1D CNN was trained on both joint kinematics and joint torques, both with varying severity levels, after which it was asked to classify severity with only joint kinematics. 
@@ -10,11 +16,17 @@ In general, analyzing joint load across different movements requires time, money
 
 FIRST SECTION \- Title \= “OpenSim \+ Sim Setup”
 
+IMAGE: ik-example.png | OpenSim musculoskeletal model in a walking pose
+
+
 The simulation side runs on OpenSim’s Rajagopal musculoskeletal model, a full-body model with realistic joint constraints and muscle geometry. My first approach was to pull mocap data from CMU or AMASS, and convert them to OpenSim’s format to run inverse kinematics and inverse dynamics. Unfortunately, OpenSim is quite unforgiving when it comes to formatting, spacing, etc. in input files, making conversion a pretty nasty task at this scale. Instead, I switched to starting from OpenSim’s own example walking trials and perturbing it directly, so every trial generated would work with OpenSim.
 
 SECOND SECTION \- Title \= “Perturbation \+ Severity Labeling”
 
-To ensure realism, perturbations had to be physically grounded. I started with a single baseline running trial, and generated 200 samples per severity band by distorting joint kinematics and GRFs of that baseline. OpenSim’s inverse dynamics solver can calculate resulting torque, which determines a trial's severity.
+IMAGE: severity-pca.png | PCA of inverse dynamics outputs from an early 80-sample dataset, with the four severity classes overlapping
+
+
+To ensure realism, perturbations had to be physically grounded. I started with a single baseline running trial, and generated 200 samples per severity band by distorting joint kinematics and GRFs of that baseline. OpenSim’s inverse dynamics solver can calculate resulting torque, which determines a trial's severity. The image shown here is an early attempt at separation: a PCA of the inverse dynamics (STO) data from an 80-sample dataset, in which the severity levels still overlap.
 
 \*\*nerd numbers dropdown for section 2 starts here\*\*
 
@@ -25,6 +37,11 @@ On top of the deliberate distortion, every trial had low-amplitude, smoothed ran
 \*\*nerd numbers dropdown for section 2 ends here\*\*
 
 THIRD SECTION \- Title \= “Model Architecture \+ Kinematics-Only Test”
+
+IMAGE: training-loss.png | Training loss over 40 epochs from an early training run with joint kinematics and ground reaction force inputs
+
+NERD NUMBERS IMAGE: validation-accuracy.png | Validation accuracy over 40 epochs from the same training run
+
 
 The classifier is a compact 1D convolutional network, with two convolutional layers feeding into global average pooling and a final linear layer that outputs one of four severity classes. I used the same architecture for both input conditions (kinematics \+ GRFs, and kinematics alone), since we were looking for any performance difference between them.
 
@@ -38,7 +55,10 @@ Every one of the 50 independent trials retrained the model from scratch, with a 
 
 FOURTH SECTION \- Title \= “Results”
 
-Both trials were evaluated the same way, with 50 independent trials, each with a random split. Combined kinematics \+ GRF model had a mean 97.05% accuracy held-out accuracy across 50 trials, and kinematics only had a mean 96.6% accuracy. So, no force data cost very little in classification performance. For both trials, any confusion was also exclusively between neighboring severities (so no S4s being predicted as S1, or vice versa).
+IMAGE: confusion-matrix.png | Confusion matrix for the four severity classes from a single run on 160 validation samples
+
+
+Both trials were evaluated the same way, with 50 independent trials, each with a random split. Combined kinematics \+ GRF model had a mean 97.05% held-out accuracy across 50 trials, and kinematics only had a mean 96.6% accuracy. So, no force data cost very little in classification performance. For both trials, any confusion was also exclusively between neighboring severities (so no S3s being predicted as S1).
 
 Under 5% Gaussian noise added to the test inputs, a check for whether the model had just memorized clean-signal patterns, the combined model held at 97.1% and the kinematics-only model held at 95.35%, both comfortably above the 80% robustness threshold set going in. 
 

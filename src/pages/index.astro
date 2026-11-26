@@ -1,16 +1,10 @@
 ---
-// DD_v2.1.md §4 — hero + sparse project list. No filter bar anymore (v1 had one) — the
-// hero transitions straight into the projects. §4.4 REVISED, then revised again per
-// direct instruction: 3-column grid at desktop (was 2, before that a single stacked
-// column in v2), 1 column at mobile — see .project-list below.
+// Home page — a two-column split modelled on brittanychiang.com, per direct
+// instruction: the hero (name, blurb, links) stays still on the left while the project
+// list scrolls on the right. Stacks into one column on narrow screens.
 //
-// OPEN-ITEM DECISION (§2.1/§9, "not decided yet"): the Other section is built here as
-// a section at the bottom of the index page, not a dedicated `/other` page. Reasoning:
-// it currently holds only an optional QA-filler entry (no real taekwondo/tutoring
-// content this pass, per §7/§10), so a whole separate route would just be a mostly
-// empty page — a bottom-of-index section is the lighter-weight choice and mirrors how
-// v1 handled it. Flagging this since the doc left it open; easy to split into its own
-// page later if the Other section grows real content.
+// The "Other" section sits at the bottom of the project list rather than on its own
+// `/other` page (left open by DD_v2 §2.1/§9): it only holds a QA filler entry so far.
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
@@ -30,73 +24,77 @@ const otherBlocks = allBlocks
 ---
 
 <Layout title="PWeb — Layout Pilot">
-  <div class="page-body">
-    <Hero />
+  <div class="split">
+    <div class="split-left">
+      <Hero />
+    </div>
 
-    <section id="projects" class="project-list">
-      {
-        mainBlocks.map((block, i) => (
-          // "next to the title... only every other one" — alternating starting with
-          // the first card, decided here since ProjectCard doesn't otherwise know its
-          // own position in the list.
-          <ProjectCard block={block} showKonamiHint={i % 2 === 0} />
-        ))
-      }
-    </section>
+    <main id="projects" class="split-right">
+      <h2 class="visually-hidden">Projects</h2>
+      <div class="project-list">
+        {mainBlocks.map((block) => <ProjectCard block={block} />)}
 
-    {
-      otherBlocks.length > 0 && (
-        <>
-          <div class="other-divider" role="separator">
-            <span class="line" />
-            <span class="label">Other</span>
-            <span class="line" />
-          </div>
-          <section class="project-list other-list">
-            {otherBlocks.map((block) => (
-              <ProjectCard block={block} />
-            ))}
-          </section>
-        </>
-      )
-    }
+        {
+          otherBlocks.length > 0 && (
+            <>
+              <div class="other-divider" role="separator">
+                <span class="label">Other</span>
+                <span class="line" />
+              </div>
+              {otherBlocks.map((block) => (
+                <ProjectCard block={block} />
+              ))}
+            </>
+          )
+        }
+      </div>
+    </main>
   </div>
 </Layout>
 
 <style>
-  .project-list {
+  .split {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 3rem 1.75rem;
-    /* Widened from 1100px (2-column) so 3 columns still each get a reasonable width
-       instead of shrinking to fit the old cap — per direct instruction to take up
-       more of the screen horizontally, not just add a third column. */
-    max-width: 1600px;
-    margin: 0 auto;
-    /* Top padding is 2/3 of the previous 2rem, per direct instruction to slightly
-       shrink the gap between the hero text and the project cards below it. */
-    padding: 1.33rem 1.5rem 1rem;
+    grid-template-columns: 44% 1fr;
+    align-items: start;
   }
 
-  @media (max-width: 980px) {
-    .project-list {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  /* Exactly one viewport tall and pinned, so the left side never moves. Scrolls on its
+     own only if the window is too short to fit it. */
+  .split-left {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    background: var(--hero-bg);
   }
 
-  @media (max-width: 720px) {
-    .project-list {
-      grid-template-columns: 1fr;
-    }
+  .split-left :global(.hero),
+  .split-left :global(.hero-inner) {
+    min-height: 100%;
+  }
+
+  .split-right {
+    min-width: 0;
+    /* Contains the cards' slide-in offset; `clip` (unlike `hidden`) creates no scroll
+       container. */
+    overflow-x: clip;
+    padding: 5rem clamp(0.5rem, 3vw, 3rem) 6rem;
+  }
+
+  .project-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 760px;
   }
 
   .other-divider {
     display: flex;
     align-items: center;
     gap: 1rem;
-    max-width: 900px;
-    margin: 1rem auto 0;
-    padding: 0 1.5rem;
+    padding: 1.5rem 1.25rem 0;
   }
 
   .other-divider .line {
@@ -111,17 +109,26 @@ const otherBlocks = allBlocks
     letter-spacing: 0.12em;
     color: var(--page-text-dim);
   }
+
+  @media (max-width: 900px) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+
+    .split-left {
+      position: static;
+      height: auto;
+    }
+
+    .split-right {
+      padding-top: 2.5rem;
+    }
+  }
 </style>
 
 <script>
-  // DD_v2.md §4.4 — scroll-triggered fade/slide-in as cards enter viewport. Shared with
-  // the project detail page's section reveal — see src/lib/scrollReveal.ts.
+  // Scroll-triggered fade/slide-in as cards enter the viewport. Shared with the project
+  // detail page's section reveal — see src/lib/scrollReveal.ts.
   import { initScrollReveal } from '../lib/scrollReveal';
   initScrollReveal();
-
-  // Wires up every .konami-hint on this page (the 3 in Hero.astro + one per
-  // alternating project card above) with one shared mousemove listener — see
-  // src/lib/konamiHint.ts.
-  import { initKonamiHints } from '../lib/konamiHint';
-  initKonamiHints();
 </script>

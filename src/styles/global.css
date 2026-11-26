@@ -1,23 +1,13 @@
 /*
  * DD_v2.1.md §5.1/§5.4 — site-wide palette (open item, proposed here — NOT locked).
  *
- * --page-bg: #101740 per direct instruction (previously RGB(5, 60, 87), also a direct
- * instruction — this palette has been iterated live, not derived from the doc).
- * --halftone-dot is the *rest* (untouched) dot
- * color, also per direct instruction: a pale, translucent near-white blue rather than
- * a solid opaque tone, so it reads as a soft glow rather than a hard dot against the
- * richer background — the alpha channel does real compositing work here (canvas
- * fillStyle honors rgba() the same as any 2D context fill), not just a lighter solid
- * color standing in for "translucent."
+ * --page-bg and --halftone-dot (the *rest*, untouched dot color) are both per direct
+ * instruction — this palette has been iterated live, not derived from the doc. The dot
+ * is deliberately only slightly lighter than the background.
  *
- * The *touched* dot color is no longer a single --halftone-dot-lit value — per direct
- * instruction it's now a rainbow reveal (like a scratch-off card: a fixed, randomized
- * color is already "underneath" every dot position, revealed as the ripple passes
- * over it), computed directly in ReactiveHalftoneBackground.svelte from each dot's own
- * grid position via a deterministic hash → hue, at a shared saturation/lightness
- * ("all the colors a little lighter, same shade, different hue" — pastel, not
- * saturated-primary, rainbow). That's why there's no CSS var for it: it's inherently
- * per-dot and computed, not a single swatch this file could hold.
+ * The *touched* dot colors are a scratch-off style reveal over a fixed palette: see
+ * RAINBOW_COLORS in ReactiveHalftoneBackground.svelte, where each dot position is
+ * deterministically assigned one of those colors.
  *
  * --page-bg IS the halftone's base tone — they're the same color by spec (§5.1: "the
  * site's one signature background element"), not a page background with a separate
@@ -30,34 +20,41 @@
  * to change.
  */
 :root {
-  --page-bg: #101740;
+  --page-bg: #0c070e;
   --page-text: #e8e8ee;
   --page-text-dim: #9a9aa6;
 
-  --halftone-dot: rgba(226, 240, 248, 0.38);
+  --halftone-dot: #170e1b;
 
-  --accent: #b79bd6;
-  --accent-soft: #ded0f0;
+  /* The home page hero column only (Hero.astro) — a light panel contrasting with the dark
+     background everywhere else, per direct instruction. */
+  --hero-bg: #f4effa;
+  --hero-text: #0c070e;
+  --hero-text-dim: #55495e;
+  --hero-accent: #780000; /* name and contact icons */
+  --hero-accent-hover: #ad2831; /* contact icons on hover */
+  --edge-bar: #a4161a; /* bar down the left edge of the screen */
+  --mat-line: #a53860; /* cutting-mat grid (CuttingMat.astro) */
 
-  --chip-bg: #16233a;
-  --chip-bg-hover: #223349;
-  --chip-text: #c8c8d4;
-  --chip-text-hover: #ffffff;
+  /* Panel behind a hovered project card (ProjectCard.astro). */
+  --card-hover-bg: rgba(244, 239, 250, 0.05);
+  --card-hover-border: rgba(244, 239, 250, 0.1);
 
-  --status-ongoing: #4da3ff;
-  --status-completed: #4ad991;
-  --status-paused: #e0b23c;
+  --accent: #e63946;
+  --accent-soft: #f27d87;
 
-  /* "Nerd numbers" collapsible-aside text (NerdNumbers.svelte) — direct instruction:
-     a very light blue, visibly distinct from the regular white/dim body text, used
-     for both the toggle label and its collapsible content everywhere that component
-     appears across any project's detail page. */
-  --nerd-blue: #aad4ff;
-  --nerd-blue-hover: #cbe4ff;
+  --chip-bg: #2a0f17;
+  --chip-text: #e6c7cd;
+
+  /* "Nerd numbers" collapsible-aside text (NerdNumbers.svelte): a very light red, so it
+     stays visibly distinct from the regular white/dim body text. Used for both the
+     toggle label and its content on every project's detail page. */
+  --nerd-text: #f7b2b9;
+  --nerd-text-hover: #ffd3d8;
 
   /*
    * Display face is Raleway (swapped from Arvo per direct instruction; loaded below
-   * via Google Fonts, weights 400/600/700), used with restraint on titles/headings/nav
+   * via Google Fonts, weights 400/600/700), used with restraint on titles/headings
    * only — never dense body text. Body face is the existing plain sans-serif stack,
    * kept deliberately distinct from the display face for readability at paragraph
    * sizes.
@@ -90,9 +87,7 @@ body {
 
 h1,
 h2,
-h3,
-.nav-link,
-.wordmark {
+h3 {
   font-family: var(--font-display);
 }
 
@@ -103,26 +98,6 @@ img {
 
 a {
   color: inherit;
-}
-
-/* Konami-code hint text, direct instruction: invisible at rest, revealed by cursor
-   proximity via src/lib/konamiHint.ts (shared across every placement rather than
-   duplicating its ~15 lines of hover tracking per instance). This rule is the shared
-   base every instance gets (rest-state invisibility, color, and that it's never a
-   click/selection target); each placement's own scoped CSS adds only positioning.
-   opacity:0 here, not display:none — konamiHint.ts measures each instance's
-   getBoundingClientRect() every mousemove to compute proximity, which needs real
-   layout dimensions to work; display:none would zero those out. Nesting each instance
-   inside whatever ancestor should gate its visibility (e.g. the hero's scroll-faded
-   .swing) is what makes it inherit that ancestor's own opacity too — CSS compounds a
-   child's opacity with its ancestors' automatically, so a hint can't render even
-   translucently outside its ancestor's own visible window without any extra JS to
-   enforce that. */
-.konami-hint {
-  opacity: 0;
-  color: #ffffff;
-  pointer-events: none;
-  user-select: none;
 }
 
 .visually-hidden {

@@ -66,15 +66,21 @@ const detailSectionSchema = z.object({
   // Not every section has one; direct instruction was for this to scale to any
   // project's sections, not just be special-cased for one.
   nerdNumbers: z.string().optional(),
+  // The section's picture or looping video (.mp4/.webm); without one, a placeholder is
+  // shown.
+  image: imageSchema.optional(),
+  // More technical pictures that appear under the first while this section's nerd
+  // numbers are open. One shows full width; several show smaller, two to a row.
+  nerdImages: z.array(imageSchema).optional(),
 });
 
 const blockSchema = z.object({
   title: z.string(),
   slug: z.string(), // becomes the /projects/<slug> URL
-  status: z.enum(['ongoing', 'paused', 'completed']),
   priority: z.number(), // manual sort order for the index view
-  dateStart: z.string(),
-  dateEnd: z.string().optional(), // absent = ongoing
+  affiliation: z.string(), // lab name, or "Independent" for personal projects
+  dateStart: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), // "YYYY-MM"
+  dateEnd: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(), // absent = ongoing
   typeTags: z.array(typeTagEnum),
   topicTags: z.array(topicTagEnum),
   // Inert metadata in v2 — no filtering UI consumes these anymore (DD_v2 §2.3), but
@@ -86,6 +92,8 @@ const blockSchema = z.object({
   primaryDescription: z.string(),
   award: z.string().optional(),
   links: z.array(linkSchema).optional(),
+  // Lines shown between the tags and the description, each "label: <linked url>".
+  headerLinks: z.array(linkSchema).optional(),
   // Real content for ProjectDetail.astro's alternating image/text section layout —
   // see detailSectionSchema above. Optional and all-or-nothing: a project with no
   // `sections` at all still gets that component's own placeholder SECTIONS (so
@@ -93,6 +101,10 @@ const blockSchema = z.object({
   // section text); a project that has any entries here uses exactly those instead,
   // however many there are (1-4), not a mix of real and placeholder slots.
   sections: z.array(detailSectionSchema).max(4).optional(),
+  // A caveat shown in light red under the top description. Email addresses become links.
+  note: z.string().optional(),
+  // Poster shown full width at the very bottom of the detail page; click to open full size.
+  projectBoard: imageSchema.optional(),
   subItems: z.array(subItemSchema).optional(),
   images: z.array(imageSchema).max(3).optional(), // supplementary, detail page only; up to 3, must gracefully handle 1, 2, or 3
   heroImage: imageSchema, // required — dominant visual on the index card and top of the detail page (DD_v2 §3.1)
