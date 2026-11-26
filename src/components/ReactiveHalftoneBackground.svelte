@@ -22,11 +22,11 @@
   // of dots reaches max arm length together, so their arms genuinely overlap into a
   // connected grid patch rather than just grazing each other at a single point.
   //
-  // Color, carried over from the previous versions: not a single lit tone — a rainbow
-  // reveal, like a scratch-off card. Every dot's rainbow hue is deterministic from its
-  // own grid position (hashHue below), not re-randomized per touch, so touching the same
-  // spot again always reveals the same color underneath rather than flickering to a new
-  // one each time.
+  // Color: not a single lit tone — a multicolor reveal, like a scratch-off card, drawn
+  // from the fixed RAINBOW_COLORS palette below. Every dot's color is deterministic from
+  // its own grid position (hashColor below), not re-randomized per touch, so touching the
+  // same spot again always reveals the same color underneath rather than flickering to a
+  // new one each time.
   //
   // Perf: fixed to the viewport (not sized to full document height) so the redraw cost
   // stays constant regardless of page length. The rAF loop only runs while at least one
@@ -49,8 +49,7 @@
   const TRAIL_LIFETIME = 500; // ms — "lingers for half a second"
   const TRAIL_SAMPLE_INTERVAL = 30; // ms between recorded trail points; dense enough for a smooth, unbroken trail
   const REVEAL_THRESHOLD = 0.15; // activation level before a dot's color starts shifting toward rainbow at all
-  const RAINBOW_SATURATION = 68; // %  — fixed across every hue, see hashHue()
-  const RAINBOW_LIGHTNESS = 70; // %  — "a little lighter" than a saturated rainbow; same shade for every hue
+  const RAINBOW_COLORS = ['#e63946', '#a7c957', '#6a994e', '#386641', '#ce4257']; // per direct instruction
 
   // Text-avoidance: per direct feedback, the grown/colored grid was landing right
   // behind readable text and making it harder to read. Rather than a z-index trick
@@ -58,16 +57,16 @@
   // order), grid points inside a real text element's own box (plus a small buffer)
   // are simply excluded from activation entirely, so they stay at rest regardless of
   // how close the cursor trail gets.
-  const TEXT_ZONE_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, a, li, label';
+  const TEXT_ZONE_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, a, li, label, .nerd-numbers .toggle';
   const TEXT_ZONE_BUFFER = 8; // px — "a couple pixels" of clearance around each text box
   const TEXT_ZONE_RECOMPUTE_INTERVAL = 200; // ms — text moves on scroll/resize/content changes; cheap enough to just re-measure periodically rather than wiring up scroll listeners for it
 
-  // Deterministic pseudo-random hue in [0, 360) from a dot's own grid position — the
-  // classic GLSL sin-hash trick. Same (x, y) always yields the same hue, which is the
+  // Deterministic pseudo-random palette pick from a dot's own grid position — the
+  // classic GLSL sin-hash trick. Same (x, y) always yields the same color, which is the
   // whole point (see the file-level comment on why this isn't re-randomized per touch).
-  function hashHue(x, y) {
+  function hashColor(x, y) {
     const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-    return (n - Math.floor(n)) * 360;
+    return RAINBOW_COLORS[Math.floor((n - Math.floor(n)) * RAINBOW_COLORS.length)];
   }
 
   // Strongest pull any single trail point exerts on a grid position: full (age-limited)
@@ -118,6 +117,7 @@
       const zones = [];
       for (const el of els) {
         if (!el.textContent || !el.textContent.trim()) continue;
+        if (getComputedStyle(el).visibility === 'hidden') continue; // e.g. collapsed nerd numbers
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
         zones.push({
@@ -165,10 +165,13 @@
           const arm = MAX_ARM * activation; // 0 at rest — the dot only grows arms once touched
 
           let color = dotColor;
+          let alpha = 1;
           if (activation > REVEAL_THRESHOLD) {
-            const hue = hashHue(x, y);
-            color = `hsla(${hue.toFixed(1)}, ${RAINBOW_SATURATION}%, ${RAINBOW_LIGHTNESS}%, ${Math.min(1, activation).toFixed(2)})`;
+            color = hashColor(x, y);
+            alpha = Math.min(1, activation);
           }
+
+          ctx.globalAlpha = alpha;
 
           ctx.fillStyle = color;
           ctx.beginPath();
@@ -187,6 +190,7 @@
           }
         }
       }
+      ctx.globalAlpha = 1; // restore so the next frame's background fill is opaque
     }
 
     function loop(now) {

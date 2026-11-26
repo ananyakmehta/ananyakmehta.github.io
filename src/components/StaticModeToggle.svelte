@@ -5,10 +5,7 @@
   // rainbow grid, off (the default) leaves it running normally — see
   // src/lib/staticMode.ts for the shared localStorage + live-broadcast plumbing
   // with ReactiveHalftoneBackground.svelte. Deliberately its own fixed-position
-  // element rather than folded into Nav.astro's icon row: the nav's own content is
-  // capped to a centered max-width column, so its icons aren't actually in the
-  // viewport's own corner on a wide screen — this needs to be, regardless of nav
-  // width. Initial render defaults to "off" (matches the default in
+  // element so it sits in the viewport's own corner at any width. Initial render defaults to "off" (matches the default in
   // staticMode.ts) since localStorage isn't available at build/SSR time; onMount
   // immediately corrects it to whatever was actually last chosen.
   //
@@ -55,8 +52,7 @@
     /* Fixed to the viewport, not the page — stays put in the corner regardless of
        scroll position. Bottom-right per direct instruction; z-index keeps it above
        ordinary page content (the halftone canvas is z-index:0, page content is
-       z-index:1) without needing to dodge anything the way the top corner did
-       with Nav.astro's own icon row. padding+the smaller bottom/right offset
+       z-index:1). padding+the smaller bottom/right offset
        together enlarge the clickable box while keeping the visible switch pill at
        the exact same on-screen spot as a bare 1.75rem/1.75rem inset with no
        padding would have put it (bottom/right + padding, below, sum to that). */

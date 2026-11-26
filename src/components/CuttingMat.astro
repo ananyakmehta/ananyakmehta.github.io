@@ -1,0 +1,68 @@
+---
+// Decorative cutting-mat ruling behind the hero column: a wide grid, ruler ticks along
+// the top and left edges, angle guides and arcs from the bottom-left corner, and one
+// more set of arcs in the top-right. Purely visual.
+//
+// No viewBox on purpose: 1 unit = 1 CSS px at every column size, so spacing stays even
+// and the angles stay true instead of stretching with the column.
+const CELL = 64; // major grid spacing
+const MINOR = CELL / 8; // ruler tick spacing
+const ANGLES = [15, 30, 45, 60, 75];
+const CORNER_ARCS = [CELL * 2, CELL * 3.5, CELL * 6];
+const TOP_ARCS = [CELL * 1.5, CELL * 2.5];
+const RAY = 2400; // long enough to cross any screen; the SVG clips the excess
+
+const point = (deg: number, r: number) => ({
+  x: Math.cos((deg * Math.PI) / 180) * r,
+  y: -Math.sin((deg * Math.PI) / 180) * r,
+});
+---
+
+<svg class="cutting-mat" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="mat-grid" width={CELL} height={CELL} patternUnits="userSpaceOnUse">
+      <path d={`M ${CELL} 0 H 0 V ${CELL}`} />
+    </pattern>
+    {/* Each ruler tile spans one cell: short ticks, with a longer one at the halfway point. */}
+    <pattern id="mat-ruler-top" width={CELL} height="14" patternUnits="userSpaceOnUse">
+      {Array.from({ length: 8 }, (_, i) => (
+        <line x1={i * MINOR + 0.5} y1="0" x2={i * MINOR + 0.5} y2={i === 0 ? 14 : i === 4 ? 10 : 5} />
+      ))}
+    </pattern>
+    <pattern id="mat-ruler-left" width="14" height={CELL} patternUnits="userSpaceOnUse">
+      {Array.from({ length: 8 }, (_, i) => (
+        <line x1="0" y1={i * MINOR + 0.5} x2={i === 0 ? 14 : i === 4 ? 10 : 5} y2={i * MINOR + 0.5} />
+      ))}
+    </pattern>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#mat-grid)" />
+  <rect width="100%" height="14" fill="url(#mat-ruler-top)" />
+  <rect width="14" height="100%" fill="url(#mat-ruler-left)" />
+
+  {/* Origin moved to the bottom-left corner. */}
+  <svg x="0" y="100%" overflow="visible">
+    {ANGLES.map((deg) => <line x1="0" y1="0" x2={point(deg, RAY).x} y2={point(deg, RAY).y} />)}
+    {CORNER_ARCS.map((r) => <circle r={r} />)}
+  </svg>
+
+  {/* Origin moved to the top-right corner. */}
+  <svg x="100%" y="0" overflow="visible">
+    {TOP_ARCS.map((r) => <circle r={r} />)}
+    <line x1="0" y1="0" x2={-RAY * Math.SQRT1_2} y2={RAY * Math.SQRT1_2} stroke-dasharray="6 6" />
+  </svg>
+</svg>
+
+<style>
+  .cutting-mat {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--mat-line);
+    stroke-width: 0.5;
+    opacity: 0.55;
+  }
+</style>

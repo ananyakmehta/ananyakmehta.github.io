@@ -1,7 +1,7 @@
 ---
 title: "[QA-only placeholder — Other section]"
 slug: "other-placeholder-qa"
-status: "completed"
+affiliation: "Independent"
 priority: 99
 dateStart: "2021-01"
 dateEnd: "2021-06"

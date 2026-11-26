@@ -20,11 +20,12 @@
 // is kept as a short intro blurb between the meta row and the sections, since it still
 // fits naturally and there was no reason to discard working content.
 import { Image } from 'astro:assets';
-import StatusDot from './StatusDot.svelte';
 import NerdNumbers from './NerdNumbers.svelte';
+import SectionMedia from './SectionMedia.astro';
 import { getBlockAsset } from '../lib/blockAssets';
 import { withBase } from '../lib/url';
 import { splitParagraphs } from '../lib/text';
+import { formatDateRange } from '../lib/dates';
 import section1 from '../assets/sections/1.svg';
 import section2 from '../assets/sections/2.svg';
 import section3 from '../assets/sections/3.svg';
@@ -37,8 +38,13 @@ interface Props {
 const { block } = Astro.props;
 
 const heroAsset = getBlockAsset(block.slug, block.heroImage.src);
-const dateRange = `${block.dateStart} – ${block.dateEnd ?? 'Ongoing'}`;
+const boardAsset = block.projectBoard ? getBlockAsset(block.slug, block.projectBoard.src) : null;
+const dateRange = formatDateRange(block.dateStart, block.dateEnd);
+// Split around email addresses (the capture group keeps them, at the odd indexes).
+const noteParts: string[] = block.note?.split(/([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/) ?? [];
 const allTags = [...block.typeTags, ...block.topicTags];
+// Tags whose display text the CSS capitalisation would get wrong.
+const TAG_LABELS: Record<string, string> = { ml: 'ML' };
 
 // Placeholder content — used only for projects that don't have real `sections` in
 // their frontmatter yet (see detailSectionSchema in src/content.config.ts), same 4
@@ -73,13 +79,18 @@ const SECTION_SIDES = ['right', 'left', 'right', 'left'];
 const sectionContent = block.sections?.length > 0 ? block.sections : PLACEHOLDER_SECTIONS;
 const SECTIONS = sectionContent.map((s: any, i: number) => ({
   ...s,
-  image: SECTION_IMAGES[i % SECTION_IMAGES.length],
+  // `image` and each of `nerdImages` may name a still or a looping video.
+  image: s.image ?? null,
+  placeholder: SECTION_IMAGES[i % SECTION_IMAGES.length],
+  // Only reachable through the nerd numbers toggle, so it needs nerd numbers to exist.
+  extraImages: s.nerdNumbers ? (s.nerdImages ?? []) : [],
   side: SECTION_SIDES[i % SECTION_SIDES.length],
 }));
 ---
 
 <article class="project-detail">
   <div class="detail-hero">
+    <a class="top-back-link" href={withBase('')}>← Home</a>
     <Image src={heroAsset} alt={block.heroImage.alt} width={1800} height={900} class="detail-hero-image" />
     <div class="detail-hero-overlay">
       <div class="detail-hero-overlay-inner">
@@ -89,16 +100,26 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
   </div>
 
   <div class="detail-body">
-    <div class="meta-row">
-      <p class="date-range">{dateRange}</p>
-      <StatusDot status={block.status} />
-    </div>
+    <p class="date-range">{dateRange}</p>
+    <p class="affiliation">{block.affiliation}</p>
 
     {
       allTags.length > 0 && (
         <div class="tags">
           {allTags.map((t: string) => (
-            <span class="tag">{t}</span>
+            <span class="tag">{TAG_LABELS[t] ?? t}</span>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      block.headerLinks && (
+        <div class="header-links">
+          {block.headerLinks.map((l: { label: string; url: string }) => (
+            <p>
+              {l.label}: <a href={l.url} target="_blank" rel="noopener noreferrer">{l.url}</a>
+            </p>
           ))}
         </div>
       )
@@ -110,12 +131,33 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
       ))
     }
 
+    {
+      block.note && (
+        <p class="project-note">
+          {noteParts.map((part, i) => (i % 2 ? <a href={`mailto:${part}`}>{part}</a> : part))}
+        </p>
+      )
+    }
+
     <div class="sections">
       {
         SECTIONS.map((s) => (
-          <div class={`detail-section side-${s.side}`} data-reveal>
+          <div class:list={['detail-section', `side-${s.side}`, { 'has-extra': s.extraImages.length > 0 }]} data-reveal>
             <div class="detail-section-image">
-              <Image src={s.image} alt="" width={1000} height={750} />
+              {s.image ? (
+                <SectionMedia slug={block.slug} src={s.image.src} alt={s.image.alt} />
+              ) : (
+                <Image src={s.placeholder} alt="" width={1400} />
+              )}
+              {s.extraImages.length > 0 && (
+                <div class="extra-image">
+                  <div class:list={['extra-image-inner', { several: s.extraImages.length > 1 }]}>
+                    {s.extraImages.map((extra: { src: string; alt: string }) => (
+                      <SectionMedia slug={block.slug} src={extra.src} alt={extra.alt} />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
             <div class="detail-section-text">
               <h2>{s.heading}</h2>
@@ -136,6 +178,14 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
         <p class="tools-row">
           <span class="tools-label">Tools:</span> {block.tools.join(' · ')}
         </p>
+      )
+    }
+
+    {
+      boardAsset && (
+        <a class="project-board" href={boardAsset.src} target="_blank" rel="noopener noreferrer" title="Open full size">
+          <Image src={boardAsset} alt={block.projectBoard.alt} width={2500} />
+        </a>
       )
     }
 
@@ -162,7 +212,7 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     --detail-pad-h: 0.75rem;
   }
 
-  /* Full-bleed, matching the index hero mosaic's own breakout — the detail page's
+  /* Full-bleed — the detail page's
      content body below is still constrained (see .detail-body), but the heading image
      goes edge-to-edge for the same reason the reference page's hero does. */
   .detail-hero {
@@ -207,6 +257,23 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
   }
 
+  /* The only navigation at the top of a project page. Its left edge follows the
+     content column's, using the same shared vars. */
+  .top-back-link {
+    position: absolute;
+    z-index: 1;
+    top: 1.5rem;
+    left: calc(max(0px, (100% - var(--detail-max-width)) / 2) + var(--detail-pad-h));
+    color: #ffffff;
+    font-size: 0.9rem;
+    text-decoration: none;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  }
+
+  .top-back-link:hover {
+    color: var(--accent);
+  }
+
   .detail-body {
     max-width: var(--detail-max-width);
     margin: 0 auto;
@@ -222,16 +289,15 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
        a descendant) relies on overflowing ITS OWN container via negative margins
        for its full-bleed edge-to-edge effect, which overflow-x:hidden anywhere
        above it in the tree would clip — and overflow-x:hidden on any ancestor of
-       a position:sticky element (the index page's pinned hero mosaic, on an
-       entirely different route from this one, but body/html are ancestors of
-       both) disables that element's stickiness. Confirmed both the hard way. */
+       a position:sticky element (e.g. the home page's left column, which
+       body/html are ancestors of) disables that element's stickiness. Confirmed both the hard way. */
     overflow-x: hidden;
   }
 
-  .meta-row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+  .affiliation {
+    margin: 0.3rem 0 0;
+    color: var(--page-text-dim);
+    font-size: 0.9rem;
   }
 
   .date-range {
@@ -256,14 +322,29 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     text-transform: capitalize;
   }
 
+  .header-links {
+    /* The bottom margin leaves a clear space before the description starts. */
+    margin: 1rem 0 2rem;
+    line-height: 1.6;
+    /* Long URLs wrap instead of running off narrow screens. */
+    overflow-wrap: anywhere;
+  }
+
+  .header-links p {
+    margin: 0.35rem 0 0;
+  }
+
+  .header-links a {
+    color: var(--accent);
+  }
+
+  .header-links a:hover {
+    color: var(--accent-soft);
+  }
+
   .description {
     color: var(--page-text);
     line-height: 1.6;
-    /* Widened from 65ch alongside .detail-body's own max-width increase — per direct
-       instruction that the TEXT itself take up more of the screen, not just the
-       (now wider) empty space around it. Still capped, short of .detail-body's full
-       width, so paragraph lines don't get uncomfortably long to read. */
-    max-width: 80ch;
     /* primaryDescription can now be multiple paragraphs (see splitParagraphs()),
        each its own .description <p> — the first needs the full gap down from the
        tags row above it, consecutive ones just need normal paragraph spacing. */
@@ -294,10 +375,57 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     order: 1;
   }
 
-  .detail-section-image :global(img) {
+  .detail-section-image :global(img),
+  .detail-section-image :global(video) {
+    display: block;
     width: 100%;
     height: auto;
     border-radius: 12px;
+  }
+
+  /* The second image: collapsed to nothing until this section's nerd numbers are open.
+     Same 1fr/0fr grid animation as NerdNumbers.svelte. */
+  .extra-image {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 350ms ease, visibility 350ms;
+  }
+
+  .extra-image-inner {
+    overflow: hidden;
+  }
+
+  .extra-image-inner :global(img),
+  .extra-image-inner :global(video) {
+    margin-top: 1rem;
+  }
+
+  .extra-image-inner.several {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1rem;
+  }
+
+  /* Equal-sized white tiles, so pictures of different shapes line up. */
+  .extra-image-inner.several :global(img),
+  .extra-image-inner.several :global(video) {
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  /* Wholly :global() because the toggle lives inside NerdNumbers.svelte, and Astro
+     leaves a nested :global() inside :has() uncompiled. */
+  :global(.detail-section:has(.toggle[aria-expanded='true']) .extra-image) {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .extra-image {
+      transition: none;
+    }
   }
 
   .detail-section-text h2 {
@@ -357,6 +485,35 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     .detail-section.side-left .detail-section-text {
       order: initial;
     }
+
+    /* Stacked layout: images go under the text, so the second one doesn't open above
+       the toggle and push it down the screen. */
+    .detail-section.has-extra .detail-section-image {
+      order: 1;
+    }
+  }
+
+  .project-note {
+    margin: 1.5rem 0 0;
+    color: var(--accent-soft);
+    line-height: 1.6;
+  }
+
+  .project-note a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .project-board {
+    display: block;
+    margin: 3rem 0 2rem;
+  }
+
+  .project-board :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
   }
 
   .tools-row {

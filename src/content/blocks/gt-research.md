@@ -1,9 +1,10 @@
 ---
 title: "GT Research"
 slug: "gt-research"
-status: "ongoing"
+affiliation: "Flow Physics & Computation Science / Jain Lab"
 priority: 2
-dateStart: "2024-01"
+dateStart: "2026-01"
+dateEnd: "2026-09"
 typeTags: ["research", "experience"]
 topicTags: ["fluids-aero", "mechanical-design"]
 cardSummary: "[Placeholder] Ongoing aero/fluids research at Georgia Tech."
