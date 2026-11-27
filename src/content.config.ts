@@ -74,6 +74,29 @@ const detailSectionSchema = z.object({
   nerdImages: z.array(imageSchema).optional(),
 });
 
+// Work from the same position that sits outside the main writeup, shown below it after a
+// divider: text on the left, pictures on the right.
+const otherWorkSchema = z.object({
+  heading: z.string(),
+  body: z.string(),
+  link: linkSchema.optional(), // on its own line after `body`
+  afterLink: z.string().optional(),
+  nerdNumbers: z.string().optional(),
+  images: z.array(imageSchema).optional(), // always visible; click to open full size
+  nerdImages: z.array(imageSchema).optional(), // appear while the nerd numbers are open
+  // Further rows, which swap sides in turn: pictures left, then right, and so on.
+  more: z
+    .array(
+      z.object({
+        body: z.string(),
+        nerdNumbers: z.string().optional(),
+        images: z.array(imageSchema).optional(),
+        nerdImages: z.array(imageSchema).optional(),
+      })
+    )
+    .optional(),
+});
+
 const blockSchema = z.object({
   title: z.string(),
   slug: z.string(), // becomes the /projects/<slug> URL
@@ -105,7 +128,14 @@ const blockSchema = z.object({
   note: z.string().optional(),
   // Poster shown full width at the very bottom of the detail page; click to open full size.
   projectBoard: imageSchema.optional(),
+  // A published paper from this project: listed under "Publications" on the home page,
+  // with the project's card pointing back to that entry.
+  // In `citation`, *asterisks* mark italics and web addresses become links.
+  publication: z.object({ title: z.string(), citation: z.string() }).optional(),
+  otherWork: otherWorkSchema.optional(),
   subItems: z.array(subItemSchema).optional(),
+  // Pictures that replace heroImage at the top of the detail page, as a scrolling strip.
+  banner: z.array(imageSchema).min(3).max(5).optional(),
   images: z.array(imageSchema).max(3).optional(), // supplementary, detail page only; up to 3, must gracefully handle 1, 2, or 3
   heroImage: imageSchema, // required — dominant visual on the index card and top of the detail page (DD_v2 §3.1)
   tools: z.array(z.string()).optional(), // flat list, e.g. ["OnShape", "SolidWorks", "Python"]

@@ -1,0 +1,83 @@
+---
+// A strip of pictures across the top of a project page, side by side at the banner's
+// height. It scrolls leftward in a loop while the banner is hovered and stays wherever
+// it stopped otherwise.
+import { Image } from 'astro:assets';
+import { getBlockAsset } from '../lib/blockAssets';
+
+interface Props {
+  slug: string;
+  images: { src: string; alt: string }[];
+}
+
+const { slug, images } = Astro.props;
+const pictures = images.map((i) => {
+  const asset = getBlockAsset(slug, i.src);
+  // Sharp at the banner's tallest size on high-density screens, never upscaled.
+  const height = Math.min(asset.height, 1040);
+  return { asset, alt: i.alt, height, width: Math.round((asset.width * height) / asset.height) };
+});
+// Two identical runs: when the first has scrolled its own width, the loop restarts unseen.
+const runs = [0, 1];
+---
+
+<div class="banner-track">
+  {
+    runs.map((run) => (
+      <div class="banner-run" aria-hidden={run === 1 ? 'true' : undefined}>
+        {pictures.map((p) => (
+          <Image
+            src={p.asset}
+            alt={run === 0 ? p.alt : ''}
+            width={p.width}
+            height={p.height}
+            loading="eager"
+          />
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .banner-track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    animation: banner-scroll 60s linear infinite paused;
+  }
+
+  :global(.detail-hero:hover) .banner-track {
+    animation-play-state: running;
+  }
+
+  .banner-run {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    padding-right: 8px;
+    height: 100%;
+    background: #fff;
+  }
+
+  .banner-run :global(img) {
+    flex: none;
+    width: auto;
+    height: 100%;
+  }
+
+  @keyframes banner-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .banner-track {
+      animation: none;
+    }
+  }
+</style>

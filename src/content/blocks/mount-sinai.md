@@ -13,6 +13,9 @@ links:
     url: "https://github.com/ananyakmehta/AAFSEC"
   - label: "Published in NHSJS"
     url: "https://nhsjs.com/2026/analyzing-acoustic-features-for-speech-emotion-classification-a-comparative-study-on-the-ravdess-male-corpus/"
+publication:
+  title: "Analyzing Acoustic Features for Speech Emotion Classification: A Comparative Study on the RAVDESS Male Corpus"
+  citation: "Mehta, A. (2026). Analyzing acoustic features for speech emotion classification: A comparative study on the RAVDESS male corpus. *The National High School Journal of Science*. https://nhsjs.com/2026/analyzing-acoustic-features-for-speech-emotion-classification-a-comparative-study-on-the-ravdess-male-corpus/"
 headerLinks:
   - label: "This paper has been published and featured in NHSJS"
     url: "https://nhsjs.com/2026/analyzing-acoustic-features-for-speech-emotion-classification-a-comparative-study-on-the-ravdess-male-corpus/"
@@ -85,9 +88,59 @@ sections:
     nerdImages:
       - src: "../../assets/blocks/mount-sinai/confusion-matrix.png"
         alt: "Random forest confusion matrix across all eight emotions"
+otherWork:
+  heading: "Other Work at the Schiller Lab"
+  body: |
+    I worked with the Schiller Lab from May 2024 to February 2026, under the guidance of Dr. Ella Podvalny. The starting goal was to find relationships between the language of two speakers in conversation, a direction with little existing research. Before branching off into audio sentiment analysis, I researched speaker diarization (separating a recording by who is speaking), voice activity detection and pause patterns, pitch and volume, transcription and forced alignment (timestamping each word), semantic analysis, and text-based sentiment analysis.
+
+    During this time I gave two lab presentations, one to the Schiller Lab and one to the Saez Lab, the latter in February 2025. The notebook from that presentation shows a good portion of the work leading up to the audio sentiment analysis, including some experimentation with visual contextual representations:
+  link:
+    label: "Saez Lab presentation notebook (Google Colab)"
+    url: "https://colab.research.google.com/drive/1MueEXoAbNQfDaSnjF2XuW0HwzdyAXkib#scrollTo=k0HhtUlbems9"
+  afterLink: |
+    One of the more interesting paths I explored, but never ended up pursuing, was representing the context of a conversation visually. I embedded each phrase of a two-speaker conversation with the Sentence-BERT model paraphrase-MiniLM-L6-v2, which maps it to a 384-dimensional vector capturing its meaning, and then used t-SNE to project those vectors into three and later two dimensions. Each phrase appears as a point, with lines connecting each speaker’s phrases in the order they were said. To compare consecutive phrases, I measured the distance between their full embeddings, and found that Euclidean distance worked much better than cosine similarity. Points that sit close together suggest related ideas, so the plot shows how a conversation moves between them. On a larger scale, this could help identify the type of conversation and how the dynamic between speakers changes over time.
+  nerdNumbers: |
+    The conversation was split into 65 phrases, 18 from one speaker and 47 from the other. t-SNE was run with a perplexity of 2, which emphasizes very local neighborhoods, and a fixed random state.
+
+    Two limitations stood out. The model was not trained on spoken language, which is full of fragments and filler words, and reducing the dimensions can distort distances: in the 3D version, “you are looking” and “you’re looking okay” landed far apart.
+  images:
+    - src: "../../assets/blocks/mount-sinai/conversation-2d.png"
+      alt: "Two-dimensional plot of phrase embeddings from a two-speaker conversation, with each speaker in a different color and lines following the order of speech"
+    - src: "../../assets/blocks/mount-sinai/conversation-3d.png"
+      alt: "Three-dimensional plot of the same phrase embeddings and conversation flow"
+  more:
+    - body: |
+        Around February 2025, my focus was audio sentiment analysis. The first attempt extracted pitch, volume, and pause features from individual phrases and sorted them into categories such as calm or intense using simple thresholds. Averages over a whole phrase revealed little, since differences in emotion appear in more subtle changes, so I moved to analysis within single words. A forced aligner from torchaudio located each word, and I plotted its pitch and spectral centroid (where the audio’s frequencies are concentrated) over a spectrogram. For non-filler words, both tended to peak at the very beginning of a word in harsher tones such as anger, and in the middle for more positive tones such as excitement.
+
+        I also began working with the RAVDESS database and tested Wav2Vec2, a self-supervised speech model, using its averaged outputs as the input to a logistic regression classifier. Across eight emotion labels, it classified 9 of 16 test clips correctly (about 56%), and 5 of 8 (about 63%) after more clips were moved into training. These sets were far too small to be conclusive, but they motivated looking further into learned features and classifiers.
+
+        I then turned to unsupervised learning, to test whether emotion groups would form without predefined labels. I ran K-means clustering on a small set of recordings, starting with 71 acoustic features per clip, and ran into two problems: far too little data for that many dimensions, and strongly correlated features, which can bias the clustering. To address the correlation, I narrowed the input to 24 chroma features (the mean and standard deviation of 12 pitch classes, describing the tonal quality of speech) and applied Variance Inflation Factor (VIF) filtering. VIF measures how well each feature can be predicted from all the others, and I removed features with a value above 10. The heatmap shows the pairwise correlations that remained after filtering.
+      nerdNumbers: |
+        The per-word analysis measured average pitch, pitch range and standard deviation, the mean and standard deviation of the spectral centroid, and energy. The Wav2Vec2 test used the facebook/wav2vec2-base model, averaging its final hidden layer over time to give one vector per clip.
+
+        The initial 71 clustering features were the mean and standard deviation of 13 MFCCs (26), spectral contrast (14), and chroma (24), along with zero-crossing rate (2), pitch mean and variation (2), amplitude (1), and pause duration and frequency (2). K-means was run with four clusters on 12 clips, four each of calm, happy, and angry speech, and visualized in 3D using principal component analysis.
+
+        VIF filtering reduced the chroma set from 24 features to 11, with removed features reaching values as high as 61. Some pairs remained strongly correlated, such as the first two chroma means at 0.87. The amount of data remained the larger limitation, since RAVDESS has relatively few recordings for each actor.
+      images:
+        - src: "../../assets/blocks/mount-sinai/vif-postfiltering.png"
+          alt: "Correlation heatmap of the 11 chroma features remaining after VIF filtering"
+      nerdImages:
+        - src: "../../assets/blocks/mount-sinai/vif-prefiltering.png"
+          alt: "Correlation heatmap of all 24 chroma features before VIF filtering"
 heroImage:
-  src: "../../assets/blocks/mount-sinai/hero.svg"
-  alt: "Placeholder hero image for the speech emotion project"
+  src: "../../assets/blocks/mount-sinai/card-spectrogram.png"
+  alt: "Spectrogram of one spoken word with its pitch contour"
+banner:
+  - src: "../../assets/blocks/mount-sinai/spectrograms.png"
+    alt: "Spectrograms of one spoken word in two emotions"
+  - src: "../../assets/blocks/mount-sinai/vif-prefiltering.png"
+    alt: "Correlation heatmap of chroma features"
+  - src: "../../assets/blocks/mount-sinai/conversation-3d.png"
+    alt: "Three-dimensional plot of phrase embeddings from a conversation"
+  - src: "../../assets/blocks/mount-sinai/confusion-matrix.png"
+    alt: "Random forest confusion matrices across eight emotions"
+  - src: "../../assets/blocks/mount-sinai/training-curves.png"
+    alt: "Training and validation curves for the CNN-LSTM"
 images:
   - src: "../../assets/blocks/mount-sinai/1.svg"
     alt: "Placeholder image 1 for the speech emotion project"

@@ -30,8 +30,6 @@ Because the weight of this design placed a heavy load on the motors, it was late
 
 SECOND SECTION \- Title \= “Prototype Iterations”
 
-IMAGE: walking-loop.mp4 | The finished platform walking across a wooden floor
-
 NERD NUMBERS IMAGE: smaller-design-cad.png | CAD model of the smaller leg assembly with its motor, gears, and wider feet
 
 NERD NUMBERS IMAGE: mechanical-stop-cad.png | CAD model of the Z-shaped mechanical stop that prevents a joint from inverting
@@ -68,9 +66,7 @@ Common Spatial Pattern (CSP) filtering combined the 64 channels to maximize the 
 
 FOURTH SECTION \- Title \= “Testing + Results”
 
-IMAGE: classification-time.png | Average classification time in milliseconds for each of 10 subjects, all under 3 milliseconds
-
-NERD NUMBERS IMAGE: turning-time.png | Time to turn 45 degrees across 20 trials after the gearbox redesign, all under 4 seconds
+IMAGE: walking-loop.mp4 | The finished platform walking across a wooden floor
 
 Each criterion had a target success rate of 80%. Classification took 2.55 milliseconds on average, far less than the 4 seconds available. After the gearbox redesign, the platform turned 45 degrees in an average of 3.79 seconds and met the 4-second limit in all 20 trials. It also cleared a 2 cm obstacle in all 20 trials.
 

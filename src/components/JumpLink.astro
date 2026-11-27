@@ -1,0 +1,84 @@
+---
+// A "›" line that scrolls to another spot on the same page and flashes it, so a
+// publication and the project it came from can point at each other.
+interface Props {
+  target: string; // id of the element to jump to
+}
+
+const { target } = Astro.props;
+---
+
+<a class="jump-link" href={`#${target}`} data-jump>
+  <span class="chevron" aria-hidden="true">›</span>
+  <span><slot /></span>
+</a>
+
+<style>
+  .jump-link {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    color: var(--page-text-dim);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  .chevron {
+    color: var(--accent);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    transition: transform 200ms ease;
+  }
+
+  .jump-link:hover,
+  .jump-link:focus-visible {
+    color: var(--page-text);
+  }
+
+  .jump-link:hover .chevron,
+  .jump-link:focus-visible .chevron {
+    transform: translateX(3px);
+  }
+
+  .jump-link :global(.jump-title) {
+    color: var(--accent-soft);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chevron {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('a[data-jump]').forEach((link) => {
+    let timer: number | undefined;
+
+    link.addEventListener('click', (e) => {
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      e.preventDefault();
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+
+      // Restart the flash if it is already running.
+      target.classList.remove('is-highlighted');
+      void target.offsetWidth;
+      target.classList.add('is-highlighted');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => target.classList.remove('is-highlighted'), 2400);
+
+      // Keyboard activation (no pointer clicks) moves focus along with the view.
+      if (e.detail === 0) {
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    });
+  });
+</script>

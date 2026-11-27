@@ -22,6 +22,8 @@
 import { Image } from 'astro:assets';
 import NerdNumbers from './NerdNumbers.svelte';
 import SectionMedia from './SectionMedia.astro';
+import OtherWork from './OtherWork.astro';
+import HeroBanner from './HeroBanner.astro';
 import { getBlockAsset } from '../lib/blockAssets';
 import { withBase } from '../lib/url';
 import { splitParagraphs } from '../lib/text';
@@ -89,9 +91,13 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
 ---
 
 <article class="project-detail">
-  <div class="detail-hero">
+  <div class:list={['detail-hero', { 'has-banner': block.banner }]}>
     <a class="top-back-link" href={withBase('')}>← Home</a>
-    <Image src={heroAsset} alt={block.heroImage.alt} width={1800} height={900} class="detail-hero-image" />
+    {block.banner ? (
+      <HeroBanner slug={block.slug} images={block.banner} />
+    ) : (
+      <Image src={heroAsset} alt={block.heroImage.alt} width={1800} height={900} class="detail-hero-image" />
+    )}
     <div class="detail-hero-overlay">
       <div class="detail-hero-overlay-inner">
         <h1>{block.title}</h1>
@@ -181,6 +187,8 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
       )
     }
 
+    {block.otherWork && <OtherWork slug={block.slug} work={block.otherWork} />}
+
     {
       boardAsset && (
         <a class="project-board" href={boardAsset.src} target="_blank" rel="noopener noreferrer" title="Open full size">
@@ -238,6 +246,14 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     align-items: flex-end;
     background: linear-gradient(to top, rgba(4, 8, 14, 0.75), rgba(4, 8, 14, 0.15) 55%, rgba(4, 8, 14, 0.35));
     padding-bottom: 2.5rem;
+  }
+
+  /* Banner pictures are mostly white, so a grey cast goes over the usual gradient to
+     keep the title readable. */
+  .detail-hero.has-banner .detail-hero-overlay {
+    background:
+      linear-gradient(to top, rgba(4, 8, 14, 0.8), rgba(4, 8, 14, 0.05) 60%, rgba(4, 8, 14, 0.35)),
+      rgba(34, 34, 42, 0.52);
   }
 
   /* Horizontal alignment lives here instead of on .detail-hero-overlay itself — same
