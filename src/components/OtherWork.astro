@@ -1,0 +1,186 @@
+---
+// The block below a project's writeup (see otherWorkSchema in src/content.config.ts):
+// a divider, then text beside a column of pictures.
+import { Image } from 'astro:assets';
+import NerdNumbers from './NerdNumbers.svelte';
+import { getBlockAsset } from '../lib/blockAssets';
+import { splitParagraphs } from '../lib/text';
+
+interface Row {
+  body: string;
+  nerdNumbers?: string;
+  images?: { src: string; alt: string }[];
+  nerdImages?: { src: string; alt: string }[];
+}
+
+interface Props {
+  slug: string;
+  work: Row & {
+    heading: string;
+    link?: { label: string; url: string };
+    afterLink?: string;
+    more?: Row[];
+  };
+}
+
+const { slug, work } = Astro.props;
+function load(images: Row['images']) {
+  return (images ?? []).map((p) => ({ ...p, asset: getBlockAsset(slug, p.src) }));
+}
+
+// The first row carries the heading and link; later ones are just text and pictures.
+const rows = [work, ...(work.more ?? [])].map((row, i) => ({
+  ...(row as Props['work']),
+  heading: i === 0 ? work.heading : undefined,
+  pictures: load(row.images),
+  // Only reachable through the nerd numbers toggle, so they need nerd numbers to exist.
+  extras: row.nerdNumbers ? load(row.nerdImages) : [],
+}));
+---
+
+<section class="other-work">
+  {
+    rows.map((row, i) => (
+      <div class:list={['other-row', { 'pictures-left': i % 2 === 1 }]}>
+        <div class="other-text">
+          {row.heading && <h2>{row.heading}</h2>}
+          {splitParagraphs(row.body).map((p) => <p>{p}</p>)}
+          {row.link && (
+            <p class="other-link">
+              <a href={row.link.url} target="_blank" rel="noopener noreferrer">{row.link.label} ↗</a>
+            </p>
+          )}
+          {row.afterLink && splitParagraphs(row.afterLink).map((p) => <p>{p}</p>)}
+          {row.nerdNumbers && (
+            <NerdNumbers client:load paragraphs={splitParagraphs(row.nerdNumbers)} />
+          )}
+        </div>
+
+        {row.pictures.length > 0 && (
+          <div class="other-images">
+            {row.pictures.map((p) => (
+              <a href={p.asset.src} target="_blank" rel="noopener noreferrer" title="Open full size">
+                <Image src={p.asset} alt={p.alt} width={1400} />
+              </a>
+            ))}
+            {row.extras.length > 0 && (
+              <div class="other-extra">
+                <div class="other-extra-inner">
+                  {row.extras.map((p) => (
+                    <a href={p.asset.src} target="_blank" rel="noopener noreferrer" title="Open full size">
+                      <Image src={p.asset} alt={p.alt} width={1400} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .other-work {
+    margin: 4rem 0 3rem;
+    padding-top: 3.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .other-row {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .other-row.pictures-left {
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .other-row + .other-row {
+    margin-top: 4rem;
+  }
+
+  /* Text stays first in the page's source, so it still leads when stacked. */
+  .pictures-left .other-images {
+    order: -1;
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+  }
+
+  .other-text > p {
+    margin: 0;
+    color: var(--page-text-dim);
+    line-height: 1.6;
+  }
+
+  .other-text > p + p {
+    margin-top: 0.85rem;
+  }
+
+  .other-link a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .other-images {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* Collapsed until this row's nerd numbers are open, like the section pictures above.
+     The negative margin cancels the column gap while there is nothing to show. */
+  .other-extra {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -1rem;
+    visibility: hidden;
+    transition: grid-template-rows 350ms ease, margin-top 350ms ease, visibility 350ms;
+  }
+
+  .other-extra-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    overflow: hidden;
+  }
+
+  /* Wholly :global() because the toggle lives inside NerdNumbers.svelte. */
+  :global(.other-row:has(.toggle[aria-expanded='true']) .other-extra) {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .other-extra {
+      transition: none;
+    }
+  }
+
+  .other-images :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .other-row,
+    .other-row.pictures-left {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .pictures-left .other-images {
+      order: initial;
+    }
+  }
+</style>

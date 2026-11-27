@@ -9,6 +9,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import JumpLink from '../components/JumpLink.astro';
 
 const allBlocks = await getCollection('blocks');
 
@@ -16,6 +17,12 @@ const mainBlocks = allBlocks
   .filter((b) => !b.data.isOther)
   .sort((a, b) => a.data.priority - b.data.priority)
   .map((b) => b.data);
+
+const publishedBlocks = mainBlocks.filter((b) => b.publication);
+
+// Splits a citation into plain text, *italic* runs and web addresses.
+const citationParts = (citation: string) =>
+  citation.split(/(\*[^*]+\*|https?:\/\/\S+)/).filter(Boolean);
 
 const otherBlocks = allBlocks
   .filter((b) => b.data.isOther)
@@ -32,12 +39,45 @@ const otherBlocks = allBlocks
     <main id="projects" class="split-right">
       <h2 class="visually-hidden">Projects</h2>
       <div class="project-list">
+        {
+          publishedBlocks.length > 0 && (
+            <section class="publications" aria-labelledby="publications-label">
+              <div class="section-divider">
+                <h3 class="label" id="publications-label">Publications</h3>
+                <span class="line" />
+              </div>
+              <ul>
+                {publishedBlocks.map((block) => (
+                  <li id={`publication-${block.slug}`}>
+                    <p class="citation">
+                      {citationParts(block.publication!.citation).map((part) =>
+                        part.startsWith('http') ? (
+                          <a href={part} target="_blank" rel="noopener noreferrer">{part}</a>
+                        ) : part.startsWith('*') ? (
+                          <em>{part.slice(1, -1)}</em>
+                        ) : (
+                          part
+                        )
+                      )}
+                    </p>
+                    <div class="see-project">
+                      <JumpLink target={`project-${block.slug}`}>
+                        See <span class="jump-title">{block.title}</span>
+                      </JumpLink>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
         {mainBlocks.map((block) => <ProjectCard block={block} />)}
 
         {
           otherBlocks.length > 0 && (
             <>
-              <div class="other-divider" role="separator">
+              <div class="section-divider other" role="separator">
                 <span class="label">Other</span>
                 <span class="line" />
               </div>
@@ -90,20 +130,63 @@ const otherBlocks = allBlocks
     max-width: 760px;
   }
 
-  .other-divider {
+  .publications ul {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .publications li {
+    padding: 0.6rem 1.25rem;
+    border-radius: 10px;
+  }
+
+  /* Hanging indent, as in a reference list. */
+  .citation {
+    margin: 0;
+    padding-left: 1.5rem;
+    text-indent: -1.5rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .citation a {
+    color: var(--page-text-dim);
+    text-underline-offset: 2px;
+  }
+
+  .citation a:hover,
+  .citation a:focus-visible {
+    color: var(--accent-soft);
+  }
+
+  .see-project {
+    margin-top: 0.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .section-divider {
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 1.5rem 1.25rem 0;
+    padding: 0 1.25rem;
   }
 
-  .other-divider .line {
+  .section-divider.other {
+    padding-top: 1.5rem;
+  }
+
+  .section-divider .line {
     flex: 1;
     height: 1px;
     background: rgba(255, 255, 255, 0.15);
   }
 
-  .other-divider .label {
+  .section-divider .label {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 400;
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;

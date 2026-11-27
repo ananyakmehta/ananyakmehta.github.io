@@ -39,9 +39,6 @@ sections:
       The original single-stage helical planetary gearbox had a 40:1 reduction and lost a large amount of energy to friction. It was replaced with a stacked spur planetary gearbox at 25:1. Before this change, adjusting the code improved speed by only about 10%, and the motor current was already above the recommended level.
 
       For testing, the platform was also controlled over Bluetooth from a phone app built with MIT App Inventor, using an HC-06 module. Sudden changes of direction broke the end pieces, so the Arduino code was changed to decelerate in five steps before switching direction and then accelerate again.
-    image:
-      src: "../../assets/blocks/mobility-platform/walking-loop.mp4"
-      alt: "The finished platform walking across a wooden floor"
     nerdImages:
       - src: "../../assets/blocks/mobility-platform/smaller-design-cad.png"
         alt: "CAD model of the smaller leg assembly with its motor, gears, and wider feet"
@@ -72,11 +69,8 @@ sections:
 
       Accuracy results are available for 106 of the 109 subjects, with a median of 60%. A group of 25 subjects, consisting of all 24 who reached at least 80% and one at 70%, averaged 84.8%. Because this group was largely made up of the highest scorers, its average does not represent performance on a typical user.
     image:
-      src: "../../assets/blocks/mobility-platform/classification-time.png"
-      alt: "Average classification time in milliseconds for each of 10 subjects, all under 3 milliseconds"
-    nerdImages:
-      - src: "../../assets/blocks/mobility-platform/turning-time.png"
-        alt: "Time to turn 45 degrees across 20 trials after the gearbox redesign, all under 4 seconds"
+      src: "../../assets/blocks/mobility-platform/walking-loop.mp4"
+      alt: "The finished platform walking across a wooden floor"
 heroImage:
   src: "../../assets/blocks/mobility-platform/hero.svg"
   alt: "Placeholder hero image for the mobility platform"

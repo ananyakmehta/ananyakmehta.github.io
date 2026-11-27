@@ -10,6 +10,7 @@ import { Image } from 'astro:assets';
 import { getBlockAsset } from '../lib/blockAssets';
 import { withBase } from '../lib/url';
 import { formatDateRange } from '../lib/dates';
+import JumpLink from './JumpLink.astro';
 
 interface Props {
   block: {
@@ -20,6 +21,7 @@ interface Props {
     dateEnd?: string;
     affiliation: string;
     heroImage: { src: string; alt: string };
+    publication?: { title: string };
   };
 }
 
@@ -35,7 +37,7 @@ const leadingWords = words.map((w) => `${w} `).join('');
 {/* The wrapper owns the scroll-reveal and the card owns the hover dimming, so the two
     opacity effects don't overwrite each other. */}
 <div class="card-reveal" data-reveal>
-  <article class="project-card">
+  <article class="project-card" id={`project-${block.slug}`}>
     <Image src={heroAsset} alt={block.heroImage.alt} width={400} height={234} class="card-image" />
     <div class="card-body">
       <h3 class="card-title">
@@ -48,6 +50,15 @@ const leadingWords = words.map((w) => `${w} `).join('');
       <p class="card-meta">{block.affiliation}</p>
     </div>
   </article>
+  {
+    block.publication && (
+      <div class="card-publication">
+        <JumpLink target={`publication-${block.slug}`}>
+          Publications: <span class="jump-title">{block.publication.title}</span>
+        </JumpLink>
+      </div>
+    )
+  }
 </div>
 
 <style>
@@ -72,6 +83,12 @@ const leadingWords = words.map((w) => `${w} `).join('');
     border: 1px solid transparent;
     border-radius: 10px;
     transition: opacity 200ms ease, background 200ms ease, border-color 200ms ease;
+  }
+
+  /* Lines up with the card's text column. Outside the card, which is one big link. */
+  .card-publication {
+    margin-top: 0.25rem;
+    padding: 0.4rem 1.25rem 0.4rem calc(180px + 2.5rem);
   }
 
   .card-image {
@@ -147,6 +164,10 @@ const leadingWords = words.map((w) => `${w} `).join('');
   @media (max-width: 560px) {
     .project-card {
       grid-template-columns: 1fr;
+    }
+
+    .card-publication {
+      padding-left: 1.25rem;
     }
   }
 
