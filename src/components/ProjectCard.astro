@@ -11,6 +11,7 @@ import { getBlockAsset } from '../lib/blockAssets';
 import { withBase } from '../lib/url';
 import { formatDateRange } from '../lib/dates';
 import JumpLink from './JumpLink.astro';
+import TagPills from './TagPills.astro';
 
 interface Props {
   block: {
@@ -22,6 +23,8 @@ interface Props {
     affiliation: string;
     heroImage: { src: string; alt: string };
     publication?: { title: string };
+    typeTags: string[];
+    topicTags: string[];
   };
 }
 
@@ -37,7 +40,11 @@ const leadingWords = words.map((w) => `${w} `).join('');
 {/* The wrapper owns the scroll-reveal and the card owns the hover dimming, so the two
     opacity effects don't overwrite each other. */}
 <div class="card-reveal" data-reveal>
-  <article class="project-card" id={`project-${block.slug}`}>
+  <article
+    class="project-card"
+    id={`project-${block.slug}`}
+    data-tags={[...block.typeTags, ...block.topicTags].join(' ')}
+  >
     <Image src={heroAsset} alt={block.heroImage.alt} width={400} height={234} class="card-image" />
     <div class="card-body">
       <h3 class="card-title">
@@ -47,7 +54,11 @@ const leadingWords = words.map((w) => `${w} `).join('');
       </h3>
       <p class="card-summary">{block.cardSummary}</p>
       <p class="card-meta">{formatDateRange(block.dateStart, block.dateEnd)}</p>
-      <p class="card-meta">{block.affiliation}</p>
+      {/* Independent work is already marked by its pill. */}
+      {block.affiliation !== 'Independent' && <p class="card-meta">{block.affiliation}</p>}
+      <div class="card-pills">
+        <TagPills types={block.typeTags} topics={block.topicTags} />
+      </div>
     </div>
   </article>
   {
@@ -139,19 +150,26 @@ const leadingWords = words.map((w) => `${w} `).join('');
     font-size: 0.78rem;
   }
 
+  .card-pills {
+    margin-top: 0.7rem;
+  }
+
   .project-card:hover,
-  .project-card:focus-within {
+  .project-card:focus-within,
+  .project-card:global(.is-matched) {
     background: var(--card-hover-bg);
     border-color: var(--card-hover-border);
   }
 
   .project-card:hover .card-title a,
-  .project-card:focus-within .card-title a {
+  .project-card:focus-within .card-title a,
+  .project-card:global(.is-matched) .card-title a {
     color: var(--accent);
   }
 
   .project-card:hover .arrow,
-  .project-card:focus-within .arrow {
+  .project-card:focus-within .arrow,
+  .project-card:global(.is-matched) .arrow {
     transform: translate(3px, -3px);
   }
 
@@ -159,6 +177,16 @@ const leadingWords = words.map((w) => `${w} `).join('');
     :global(.project-list:hover) .project-card:not(:hover) {
       opacity: 0.5;
     }
+  }
+
+  /* While a pill filter is on, the matches stay lit and the rest dim, wherever the
+     pointer is. */
+  :global(.project-list.filtering) .project-card:global(:not(.is-matched)):not(:hover) {
+    opacity: 0.5;
+  }
+
+  :global(.project-list.filtering) .project-card:global(.is-matched):global(.is-matched) {
+    opacity: 1;
   }
 
   @media (max-width: 560px) {

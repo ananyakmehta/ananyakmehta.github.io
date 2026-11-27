@@ -1,21 +1,18 @@
 ---
-// A strip of pictures across the top of a project page, side by side at the banner's
-// height. It scrolls leftward in a loop while the banner is hovered and stays wherever
-// it stopped otherwise.
+// A strip of pictures side by side at the banner's height. It scrolls leftward in a loop
+// while the pointer is over an ancestor with the `scroll-banner-area` class, and stays
+// wherever it stopped otherwise.
 import { Image } from 'astro:assets';
-import { getBlockAsset } from '../lib/blockAssets';
+import type { ImageMetadata } from 'astro';
 
 interface Props {
-  slug: string;
-  images: { src: string; alt: string }[];
+  images: { asset: ImageMetadata; alt: string }[];
 }
 
-const { slug, images } = Astro.props;
-const pictures = images.map((i) => {
-  const asset = getBlockAsset(slug, i.src);
-  // Sharp at the banner's tallest size on high-density screens, never upscaled.
+const pictures = Astro.props.images.map(({ asset, alt }) => {
+  // Sharp at a banner's tallest size on high-density screens, never upscaled.
   const height = Math.min(asset.height, 1040);
-  return { asset, alt: i.alt, height, width: Math.round((asset.width * height) / asset.height) };
+  return { asset, alt, height, width: Math.round((asset.width * height) / asset.height) };
 });
 // Two identical runs: when the first has scrolled its own width, the loop restarts unseen.
 const runs = [0, 1];
@@ -47,7 +44,7 @@ const runs = [0, 1];
     animation: banner-scroll 60s linear infinite paused;
   }
 
-  :global(.detail-hero:hover) .banner-track {
+  :global(.scroll-banner-area:hover) .banner-track {
     animation-play-state: running;
   }
 

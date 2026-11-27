@@ -8,7 +8,7 @@
   // src/content.config.ts) — ProjectDetail.astro renders one of these per section
   // that has that field set, passing in the already-paragraph-split text (see
   // src/lib/text.ts's splitParagraphs()).
-  let { paragraphs, label = 'Nerd numbers' } = $props();
+  let { paragraphs, label = 'Technical details' } = $props();
 
   let expanded = $state(false);
 </script>

@@ -4,8 +4,8 @@ slug: "cad-car"
 affiliation: "Independent"
 priority: 1
 dateStart: "2025-11"
-typeTags: ["project"]
-topicTags: ["mechanical-design", "fluids-aero"]
+typeTags: ["independent"]
+topicTags: ["mechanical-design", "fluids-aero", "simulation"]
 cardSummary: "[Placeholder] A student-built formula car, redesigned every season."
 primaryDescription: "[Placeholder copy] Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, standing in for the real project summary. This is the full detail-page description, noticeably longer than the one-line card summary above."
 links:
