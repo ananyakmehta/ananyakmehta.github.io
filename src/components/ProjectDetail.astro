@@ -41,6 +41,10 @@ interface Props {
 const { block } = Astro.props;
 
 const heroAsset = getBlockAsset(block.slug, block.heroImage.src);
+const gallery = (block.gallery ?? []).map((i: { src: string; alt: string }) => ({
+  alt: i.alt,
+  asset: getBlockAsset(block.slug, i.src),
+}));
 const boardAsset = block.projectBoard ? getBlockAsset(block.slug, block.projectBoard.src) : null;
 const dateRange = formatDateRange(block.dateStart, block.dateEnd);
 // Split around email addresses (the capture group keeps them, at the odd indexes).
@@ -176,6 +180,25 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
         ))
       }
     </div>
+
+    {
+      gallery.length > 0 && (
+        <div class="gallery">
+          {gallery.map((g) => (
+            /* Widths in proportion to each picture's shape give them all one height. */
+            <a
+              href={g.asset.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open full size"
+              style={`flex-grow: ${g.asset.width / g.asset.height}`}
+            >
+              <Image src={g.asset} alt={g.alt} width={1000} />
+            </a>
+          ))}
+        </div>
+      )
+    }
 
     {
       (block.tools?.length ?? 0) > 0 && (
@@ -516,6 +539,36 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     width: 100%;
     height: auto;
     border-radius: 12px;
+  }
+
+  .gallery {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin: 4rem 0 0;
+  }
+
+  .gallery a {
+    flex-basis: 0;
+    min-width: 0;
+  }
+
+  .gallery :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .gallery {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .gallery a {
+      flex-basis: auto;
+    }
   }
 
   .tools-row {

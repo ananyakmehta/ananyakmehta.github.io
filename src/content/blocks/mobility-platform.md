@@ -8,6 +8,26 @@ dateEnd: "2024-05"
 typeTags: ["independent"]
 topicTags: ["biomechanics", "neuroscience", "robotics", "mechanical-design", "ml"]
 cardSummary: "A scaled walking platform for uneven terrain, steered by classifying imagined left and right hand movement from EEG data."
+banner:
+  - src: "../../assets/blocks/mobility-platform/one-side.jpg"
+    alt: "One side of the platform on its stand, showing three strider legs and the motor"
+  - src: "../../assets/blocks/mobility-platform/gearbox-assembly.jpg"
+    alt: "Planetary gearbox stages beside an assembled motor and gearbox"
+  - src: "../../assets/blocks/mobility-platform/smaller-design-cad.png"
+    alt: "CAD model of the smaller leg assembly"
+  - src: "../../assets/blocks/mobility-platform/version1-walker.jpg"
+    alt: "The first version of the walking platform"
+  - src: "../../assets/blocks/mobility-platform/front-full-assembly.jpg"
+    alt: "Front view of the fully assembled platform"
+  - src: "../../assets/blocks/mobility-platform/top-full-assembly.jpg"
+    alt: "The assembled platform seen from above while turned over, showing all of the legs and the center gears"
+gallery:
+  - src: "../../assets/blocks/mobility-platform/front-full-assembly.jpg"
+    alt: "Front view of the fully assembled platform"
+  - src: "../../assets/blocks/mobility-platform/one-side.jpg"
+    alt: "One side of the platform on its stand, showing three strider legs and the motor"
+  - src: "../../assets/blocks/mobility-platform/top-full-assembly.jpg"
+    alt: "The assembled platform seen from above while turned over, showing all of the legs and the center gears"
 headerLinks:
   - label: "The full engineering notebook can be found here"
     url: "https://docs.google.com/document/d/1Y1MLrlRt2QYCGaMsplSgN8uySM3B4NgMJTjhIoaWR4U/edit?usp=sharing"
@@ -39,11 +59,14 @@ sections:
       The original single-stage helical planetary gearbox had a 40:1 reduction and lost a large amount of energy to friction. It was replaced with a stacked spur planetary gearbox at 25:1. Before this change, adjusting the code improved speed by only about 10%, and the motor current was already above the recommended level.
 
       For testing, the platform was also controlled over Bluetooth from a phone app built with MIT App Inventor, using an HC-06 module. Sudden changes of direction broke the end pieces, so the Arduino code was changed to decelerate in five steps before switching direction and then accelerate again.
+    image:
+      src: "../../assets/blocks/mobility-platform/version1-walker.jpg"
+      alt: "The first version of the walking platform, with a plywood body, drive gears, and 3D printed strider legs"
     nerdImages:
       - src: "../../assets/blocks/mobility-platform/smaller-design-cad.png"
         alt: "CAD model of the smaller leg assembly with its motor, gears, and wider feet"
-      - src: "../../assets/blocks/mobility-platform/mechanical-stop-cad.png"
-        alt: "CAD model of the Z-shaped mechanical stop that prevents a joint from inverting"
+      - src: "../../assets/blocks/mobility-platform/gearbox-assembly.jpg"
+        alt: "Two 3D printed planetary gearbox stages beside an assembled motor and gearbox"
   - heading: "Motor Imagery Classification"
     body: |
       Imagining a hand movement changes the electrical activity over the part of the brain that controls that hand. This pipeline detects that change to decide whether a person imagined moving their left or right hand. Because EEG headsets suitable for this purpose were too expensive, it uses a published dataset instead of live recordings.
@@ -71,9 +94,12 @@ sections:
     image:
       src: "../../assets/blocks/mobility-platform/walking-loop.mp4"
       alt: "The finished platform walking across a wooden floor"
+    nerdImages:
+      - src: "../../assets/blocks/mobility-platform/iso-full-assembly.jpg"
+        alt: "Angled view of the fully assembled platform"
 heroImage:
-  src: "../../assets/blocks/mobility-platform/hero.svg"
-  alt: "Placeholder hero image for the mobility platform"
+  src: "../../assets/blocks/mobility-platform/front-full-assembly.jpg"
+  alt: "Front view of the fully assembled platform"
 tools: ["Fusion 360", "Python", "MNE", "Raspberry Pi", "Arduino"]
 isOther: false
 ---

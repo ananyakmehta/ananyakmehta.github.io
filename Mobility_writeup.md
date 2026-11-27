@@ -30,9 +30,11 @@ Because the weight of this design placed a heavy load on the motors, it was late
 
 SECOND SECTION \- Title \= “Prototype Iterations”
 
+IMAGE: version1-walker.jpg | The first version of the walking platform, with a plywood body, drive gears, and 3D printed strider legs
+
 NERD NUMBERS IMAGE: smaller-design-cad.png | CAD model of the smaller leg assembly with its motor, gears, and wider feet
 
-NERD NUMBERS IMAGE: mechanical-stop-cad.png | CAD model of the Z-shaped mechanical stop that prevents a joint from inverting
+NERD NUMBERS IMAGE: gearbox-assembly.jpg | Two 3D printed planetary gearbox stages beside an assembled motor and gearbox
 
 The first three-leg assembly walked, but it was unsteady and jerky, with little traction. Hexagonal shaft connections allowed the cranks to shift, and some joints inverted when the legs climbed over an obstacle. I ended up replacing hexagonal connections with grub screws, and designed some custom mechanical stops to prevent joints from inverting. The traction issue was resolved by adding Dycem gripper padding to the bottom of the feet.
 
@@ -67,6 +69,8 @@ Common Spatial Pattern (CSP) filtering combined the 64 channels to maximize the 
 FOURTH SECTION \- Title \= “Testing + Results”
 
 IMAGE: walking-loop.mp4 | The finished platform walking across a wooden floor
+
+NERD NUMBERS IMAGE: iso-full-assembly.jpg | Angled view of the fully assembled platform
 
 Each criterion had a target success rate of 80%. Classification took 2.55 milliseconds on average, far less than the 4 seconds available. After the gearbox redesign, the platform turned 45 degrees in an average of 3.79 seconds and met the 4-second limit in all 20 trials. It also cleared a 2 cm obstacle in all 20 trials.
 

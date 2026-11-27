@@ -89,9 +89,9 @@ sections:
       - src: "../../assets/blocks/mount-sinai/confusion-matrix.png"
         alt: "Random forest confusion matrix across all eight emotions"
 otherWork:
-  heading: "Mapping Conversations: From Sentence Embeddings to Emotion Clustering"
+  heading: "Mapping Conversations with Sentence Embeddings + Emotion Clustering"
   body: |
-    I worked with the Schiller Lab from May 2024 to February 2026, under the guidance of Dr. Ella Podvalny. The starting goal was to find relationships between the language of two speakers in conversation, a direction with little existing research. Before branching off into audio sentiment analysis, I researched speaker diarization (separating a recording by who is speaking), voice activity detection and pause patterns, pitch and volume, transcription and forced alignment (timestamping each word), semantic analysis, and text-based sentiment analysis.
+    I worked with the Schiller Lab from May 2024 to February 2026, under the guidance of Dr. Ella Podvalny. This section outlines some of my starting research there, with the objective being to find relationships between the language of two speakers in conversation (a direction with little existing research). Before branching off into audio sentiment analysis, I researched speaker diarization (separating a recording by who is speaking), voice activity detection and pause patterns, pitch and volume, transcription and forced alignment (timestamping each word), semantic analysis, and text-based sentiment analysis.
 
     During this time I gave two lab presentations, one to the Schiller Lab and one to the Saez Lab, the latter in February 2025. The notebook from that presentation shows a good portion of the work leading up to the audio sentiment analysis, including some experimentation with visual contextual representations:
   link:
