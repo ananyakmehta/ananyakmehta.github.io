@@ -87,7 +87,7 @@ In the window re-test, random forest scored 43.9% on whole sentences, 41.8% on 2
 \*\*nerd numbers dropdown for section 4 ends here\*\*
 
 
-OTHER WORK \- Title \= “Mapping Conversations: From Sentence Embeddings to Emotion Clustering”
+OTHER WORK \- Title \= “Mapping Conversations with Sentence Embeddings \+ Emotion Clustering”
 
 TOOLS: Python, SpeechBrain, pyannote.audio, torchaudio, Librosa, WebRTC VAD, Sentence-Transformers, vaderSentiment, Hugging Face Transformers
 
@@ -95,7 +95,7 @@ IMAGE: conversation-2d.png | Two-dimensional plot of phrase embeddings from a tw
 
 IMAGE: conversation-3d.png | Three-dimensional plot of the same phrase embeddings and conversation flow
 
-I worked with the Schiller Lab from May 2024 to February 2026, under the guidance of Dr. Ella Podvalny. The starting goal was to find relationships between the language of two speakers in conversation, a direction with little existing research. Before branching off into audio sentiment analysis, I researched speaker diarization (separating a recording by who is speaking), voice activity detection and pause patterns, pitch and volume, transcription and forced alignment (timestamping each word), semantic analysis, and text-based sentiment analysis.
+I worked with the Schiller Lab from May 2024 to February 2026, under the guidance of Dr. Ella Podvalny. This section outlines some of my starting research there, with the objective being to find relationships between the language of two speakers in conversation (a direction with little existing research). Before branching off into audio sentiment analysis, I researched speaker diarization (separating a recording by who is speaking), voice activity detection and pause patterns, pitch and volume, transcription and forced alignment (timestamping each word), semantic analysis, and text-based sentiment analysis.
 
 During this time I gave two lab presentations, one to the Schiller Lab and one to the Saez Lab, the latter in February 2025. The notebook from that presentation shows a good portion of the work leading up to the audio sentiment analysis, including some experimentation with visual contextual representations:
 

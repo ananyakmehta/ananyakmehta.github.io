@@ -124,6 +124,8 @@ const blockSchema = z.object({
   sections: z.array(detailSectionSchema).max(4).optional(),
   // A caveat shown in light red under the top description. Email addresses become links.
   note: z.string().optional(),
+  // A row of pictures under the writeup, just above the tools line.
+  gallery: z.array(imageSchema).optional(),
   // Poster shown full width at the very bottom of the detail page; click to open full size.
   projectBoard: imageSchema.optional(),
   // A published paper from this project: listed under "Publications" on the home page,
@@ -133,7 +135,7 @@ const blockSchema = z.object({
   otherWork: otherWorkSchema.optional(),
   subItems: z.array(subItemSchema).optional(),
   // Pictures that replace heroImage at the top of the detail page, as a scrolling strip.
-  banner: z.array(imageSchema).min(3).max(5).optional(),
+  banner: z.array(imageSchema).min(3).max(6).optional(),
   images: z.array(imageSchema).max(3).optional(), // supplementary, detail page only; up to 3, must gracefully handle 1, 2, or 3
   heroImage: imageSchema, // required — dominant visual on the index card and top of the detail page (DD_v2 §3.1)
   tools: z.array(z.string()).optional(), // flat list, e.g. ["OnShape", "SolidWorks", "Python"]
