@@ -87,7 +87,9 @@ In the window re-test, random forest scored 43.9% on whole sentences, 41.8% on 2
 \*\*nerd numbers dropdown for section 4 ends here\*\*
 
 
-OTHER WORK \- Title \= “Other Work at the Schiller Lab”
+OTHER WORK \- Title \= “Mapping Conversations: From Sentence Embeddings to Emotion Clustering”
+
+TOOLS: Python, SpeechBrain, pyannote.audio, torchaudio, Librosa, WebRTC VAD, Sentence-Transformers, vaderSentiment, Hugging Face Transformers
 
 IMAGE: conversation-2d.png | Two-dimensional plot of phrase embeddings from a two-speaker conversation, with each speaker in a different color and lines following the order of speech
 

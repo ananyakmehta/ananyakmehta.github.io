@@ -110,8 +110,7 @@ const otherBlocks = allBlocks
     background: var(--hero-bg);
   }
 
-  .split-left :global(.hero),
-  .split-left :global(.hero-inner) {
+  .split-left :global(.hero) {
     min-height: 100%;
   }
 
@@ -214,4 +213,36 @@ const otherBlocks = allBlocks
   // detail page's section reveal — see src/lib/scrollReveal.ts.
   import { initScrollReveal } from '../lib/scrollReveal';
   initScrollReveal();
+
+  // Pill filters: one at a time; clicking the selected pill again clears it.
+  const pills = document.querySelectorAll<HTMLButtonElement>('button[data-filter]');
+  const list = document.querySelector<HTMLElement>('.project-list')!;
+  const cards = [...list.querySelectorAll<HTMLElement>('.project-card[data-tags]')];
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const tag = pill.getAttribute('aria-pressed') === 'true' ? null : pill.dataset.filter!;
+      pills.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.filter === tag)));
+      list.classList.toggle('filtering', tag !== null);
+
+      const matches = cards.filter((card) => {
+        const match = tag !== null && card.dataset.tags!.split(' ').includes(tag);
+        card.classList.toggle('is-matched', match);
+        card.querySelectorAll<HTMLElement>('[data-tag]').forEach((label) => {
+          label.classList.toggle('is-active', label.dataset.tag === tag);
+        });
+        return match;
+      });
+
+      // If every match is off screen (always so on phones), bring the first into view.
+      const onScreen = matches.some((card) => {
+        const box = card.getBoundingClientRect();
+        return box.top < window.innerHeight && box.bottom > 0;
+      });
+      if (matches.length > 0 && !onScreen) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        matches[0].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      }
+    });
+  });
 </script>

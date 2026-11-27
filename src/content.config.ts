@@ -11,20 +11,17 @@ import { glob } from 'astro/loaders';
 // pointing at the same `src/content/blocks/` directory. The Zod schema itself is
 // otherwise unchanged from what the doc specifies.
 
-const typeTagEnum = z.enum([
-  'research',
-  'project',
-  'publication',
-  'internship',
-  'experience',
-]);
+const typeTagEnum = z.enum(['research', 'internship', 'lab', 'independent']);
 
 const topicTagEnum = z.enum([
-  'ml',
   'fluids-aero',
-  'biomechanics',
+  'simulation',
+  'ml',
   'mechanical-design',
-  'signal-processing',
+  'robotics',
+  'nlp',
+  'biomechanics',
+  'neuroscience',
 ]);
 
 const linkSchema = z.object({
@@ -82,6 +79,7 @@ const otherWorkSchema = z.object({
   link: linkSchema.optional(), // on its own line after `body`
   afterLink: z.string().optional(),
   nerdNumbers: z.string().optional(),
+  tools: z.array(z.string()).optional(), // listed at the foot of this block
   images: z.array(imageSchema).optional(), // always visible; click to open full size
   nerdImages: z.array(imageSchema).optional(), // appear while the nerd numbers are open
   // Further rows, which swap sides in turn: pictures left, then right, and so on.

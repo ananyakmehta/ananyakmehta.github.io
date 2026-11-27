@@ -1,5 +1,5 @@
 ---
-// The home page's left column: photo, name, blurb and contact links on a light panel
+// The home page's left column: photo, name, rocket, blurb and contact links on a light panel
 // with a red edge bar and a cutting-mat grid behind them, held still while the projects scroll beside it. Layout modelled on brittanychiang.com,
 // per direct instruction. The column's size and stickiness live in index.astro.
 //
@@ -7,14 +7,27 @@
 // fetched rather than reconstructed from memory). Email/Résumé aren't brands, so those
 // are simple hand-drawn line art.
 import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import CuttingMat from './CuttingMat.astro';
+import TagPills from './TagPills.astro';
+import { TYPE_TAG_LABELS, TOPIC_TAG_LABELS } from '../lib/tags';
 import portrait from '../assets/hero/portrait.svg';
+import RocketLaunch from './RocketLaunch.svelte';
 
+// Every pill used on any project, in the order src/lib/tags.ts lists them.
+const blocks = await getCollection('blocks');
+const used = new Set<string>(blocks.flatMap((b) => [...b.data.typeTags, ...b.data.topicTags]));
+const usedTypes = Object.keys(TYPE_TAG_LABELS).filter((t) => used.has(t));
+const usedTopics = Object.keys(TOPIC_TAG_LABELS).filter((t) => used.has(t));
+
+const email = 'ananya.k.mehta@gmail.com';
+
+// A link without an `href` shows its icon but goes nowhere yet.
 const links = [
-  { label: 'GitHub', href: '#' },
-  { label: 'LinkedIn', href: '#' },
-  { label: 'Email', href: '#' },
-  { label: 'Résumé', href: '#' },
+  { label: 'GitHub', href: 'https://github.com/ananyakmehta' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ananyakmehta' },
+  { label: 'Email', href: `mailto:${email}` },
+  { label: 'Résumé' },
 ];
 ---
 
@@ -25,21 +38,51 @@ const links = [
     <CuttingMat />
   </div>
 
+  {/* The photo sits centered between the top of the screen and the top of the name. */}
+  <div class="portrait-zone">
+    <Image src={portrait} alt="Placeholder photo" width={1100} height={320} class="portrait" />
+  </div>
+
   <div class="hero-inner">
     <div>
-      <Image src={portrait} alt="Placeholder photo" width={660} height={360} class="portrait" />
-      <h1>[Name]</h1>
-      <p class="tagline">[Placeholder] What I do, in one line</p>
+      <div class="intro">
+        <div>
+          <h1>Ananya Mehta</h1>
+          <p class="tagline">Aerodynamics &amp; Design</p>
+        </div>
+        <div class="rocket-spot">
+          {/* The wrapper is what gets positioned; the island element around the rocket has
+              no box of its own. */}
+          <div class="rocket-anchor">
+            <RocketLaunch client:load />
+          </div>
+        </div>
+      </div>
       <p class="blurb">
-        [Placeholder text] A couple of casual sentences of filler bio go here, rather than
-        a LinkedIn headline.
+        Hello! I’m a high school senior interested in aerodynamics, design, and ML. I started
+        out in neuroscience and biomechanics, where I learned CAD and machine learning
+        architecture, and I now apply both to aerospace. Feel free to take a look, or reach out
+        at <a href={`mailto:${email}`}>{email}</a>.
       </p>
+      {/* Solid behind the pills, so the cutting mat's lines don't run between them. */}
+      <div class="pill-panel" role="group" aria-labelledby="filter-label">
+        <h2 id="filter-label">Filter by:</h2>
+        <TagPills types={usedTypes} topics={usedTopics} stacked filters />
+      </div>
     </div>
 
     <nav class="icon-links" aria-label="Contact and profile links">
       {
         links.map((l) => (
-          <a class="icon-link" href={l.href} aria-label={l.label} title={l.label}>
+          <a
+            class:list={['icon-link', { inactive: !l.href }]}
+            href={l.href}
+            target={l.href?.startsWith('http') ? '_blank' : undefined}
+            rel={l.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
+            aria-label={l.href ? l.label : `${l.label} (coming soon)`}
+            title={l.href ? l.label : `${l.label} (coming soon)`}
+            role={l.href ? undefined : 'img'}
+          >
             {l.label === 'GitHub' && (
               <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
@@ -73,15 +116,15 @@ const links = [
 
 <style>
   .hero {
-    /* A third of the side gap the text had before the bar existed (the column's
+    /* A sixth of the side gap the text had before the bar existed (the column's
        leftover width beyond 600px, plus its side padding), so it scales with the
        window. */
-    --bar-width: calc((max(0px, 44vw - 600px) + clamp(1.5rem, 5vw, 4rem)) / 3);
+    --bar-width: calc((max(0px, 44vw - 600px) + clamp(1.5rem, 5vw, 4rem)) / 6);
     position: relative;
     display: flex;
-    /* With the bar's width padded off, this centers the content between the bar's inner
-       edge and the right half. */
-    justify-content: center;
+    flex-direction: column;
+    /* With the bar's width padded off, the banner and the centered content sit between
+       the bar's inner edge and the right half. */
     padding-left: var(--bar-width);
     background: var(--hero-bg);
     color: var(--hero-text);
@@ -105,29 +148,64 @@ const links = [
     right: 0;
   }
 
-  .hero-inner {
+  .portrait-zone {
     position: relative;
+    flex: none;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 3rem;
-    width: min(100% - 3rem, 24rem);
-    padding: 6rem 0 4rem;
+    align-items: center;
+    justify-content: center;
+    height: 26vh;
+    height: 26dvh;
   }
 
   .portrait {
-    /* About as wide as the tagline under the name. */
-    width: 20.5rem;
-    max-width: 100%;
-    height: 180px;
+    width: min(100% - 3rem, 34rem);
+    /* A fifth of the column's height, less a margin. */
+    height: calc(20vh - 1.5rem);
+    height: calc(20dvh - 1.5rem);
     object-fit: cover;
     border-radius: 12px;
-    margin-bottom: 2rem;
+  }
+
+  .hero-inner {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-self: center;
+    gap: 2.5rem;
+    width: min(100% - 2.5rem, 28rem);
+    padding: 0 0 3rem;
+  }
+
+  .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  /* Takes no height of its own, so the name stays at the top of the column's text; the
+     pad stands on the tagline's baseline and rises beside the name. */
+  .rocket-spot {
+    position: relative;
+    flex: none;
+    align-self: flex-end;
+    width: 7.5rem;
+    height: 0;
+  }
+
+  .rocket-anchor {
+    position: absolute;
+    right: 0;
+    bottom: 0;
   }
 
   h1 {
     margin: 0;
-    font-size: clamp(2.4rem, 5vw, 3.4rem);
+    /* Sized to keep the name on one line beside the rocket. */
+    font-size: clamp(2rem, 2.9vw, 2.75rem);
     font-weight: 700;
     line-height: 1.1;
     color: var(--hero-accent);
@@ -141,10 +219,34 @@ const links = [
   }
 
   .blurb {
-    margin: 1rem 0 0;
-    max-width: 36ch;
+    margin: 1.25rem 0 0;
     color: var(--hero-text-dim);
     line-height: 1.6;
+  }
+
+  .blurb a {
+    color: var(--hero-accent);
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .blurb a:hover,
+  .blurb a:focus-visible {
+    color: var(--hero-accent-hover);
+  }
+
+  .pill-panel {
+    /* The negative margin offsets the padding, keeping the pills aligned with the text. */
+    margin: 1.4rem -0.75rem 0;
+    padding: 0.75rem;
+    border-radius: 12px;
+    background: var(--hero-bg);
+  }
+
+  .pill-panel h2 {
+    margin: 0 0 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 600;
   }
 
   .icon-links {
@@ -159,7 +261,7 @@ const links = [
     transition: color 150ms ease, transform 150ms ease;
   }
 
-  .icon-link:hover,
+  .icon-link:not(.inactive):hover,
   .icon-link:focus-visible {
     color: var(--hero-accent-hover);
     transform: translateY(-2px);
@@ -171,14 +273,35 @@ const links = [
     display: block;
   }
 
+  /* Shorter laptop screens: tighten the spacing so the links stay in view. */
+  @media (min-width: 901px) and (max-height: 820px) {
+    .hero-inner {
+      gap: 1.25rem;
+      padding: 0 0 1.25rem;
+    }
+  }
+
   @media (max-width: 900px) {
     .hero {
-      --bar-width: 0.5rem;
+      --bar-width: 0.25rem;
+    }
+
+    /* Stacked, the column has no fixed height to take a fifth of. */
+    .portrait-zone {
+      height: 13rem;
+    }
+
+    .portrait {
+      height: 10rem;
     }
 
     .hero-inner {
       gap: 2rem;
-      padding: 3.5rem 0;
+      padding: 0 0 3rem;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 7.5vw, 2.75rem);
     }
   }
 </style>

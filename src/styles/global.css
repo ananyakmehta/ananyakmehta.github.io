@@ -33,7 +33,7 @@
   --hero-text-dim: #55495e;
   --hero-accent: #780000; /* name and contact icons */
   --hero-accent-hover: #ad2831; /* contact icons on hover */
-  --edge-bar: #a4161a; /* bar down the left edge of the screen */
+  --edge-bar: #780000; /* bar down the left edge of the screen */
   --mat-line: #a53860; /* cutting-mat grid (CuttingMat.astro) */
 
   /* Panel behind a hovered project card (ProjectCard.astro). */
@@ -43,8 +43,18 @@
   --accent: #e63946;
   --accent-soft: #f27d87;
 
-  --chip-bg: #2a0f17;
-  --chip-text: #e6c7cd;
+  /* Pills: red for kinds of work, the background grid's dark green for technical fields. */
+  --pill-type-bg: #780000;
+  --pill-topic-bg: #386641;
+  --pill-text: #f4effa;
+  /* Filter buttons on the home page: a step lighter on hover, light with dark text while
+     selected. */
+  --pill-type-hover: #a4161a;
+  --pill-topic-hover: #4c8558;
+  --pill-type-active: #f2a7ac;
+  --pill-type-active-text: #3d0004;
+  --pill-topic-active: #b7d9a8;
+  --pill-topic-active-text: #10240f;
 
   /* "Nerd numbers" collapsible-aside text (NerdNumbers.svelte): a very light red, so it
      stays visibly distinct from the regular white/dim body text. Used for both the

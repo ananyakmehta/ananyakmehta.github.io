@@ -5,8 +5,8 @@ affiliation: "Flow Physics & Computation Science / Jain Lab"
 priority: 2
 dateStart: "2026-01"
 dateEnd: "2026-09"
-typeTags: ["research", "experience"]
-topicTags: ["fluids-aero", "mechanical-design"]
+typeTags: ["research", "internship", "lab"]
+topicTags: ["fluids-aero", "simulation", "ml"]
 cardSummary: "[Placeholder] Ongoing aero/fluids research at Georgia Tech."
 primaryDescription: "[Placeholder copy] Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat — standing in for the real lab summary. This is the full detail-page description, noticeably longer than the one-line card summary above."
 heroImage:

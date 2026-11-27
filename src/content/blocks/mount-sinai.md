@@ -5,8 +5,8 @@ affiliation: "Schiller Lab @ Mount Sinai"
 priority: 4
 dateStart: "2024-05"
 dateEnd: "2026-02"
-typeTags: ["internship", "research"]
-topicTags: ["signal-processing", "ml"]
+typeTags: ["research", "internship", "lab"]
+topicTags: ["neuroscience", "nlp", "ml"]
 cardSummary: "Research on ML emotion recognition in speech/audio, focusing on effects of audio length, acoustic features, and model complexity."
 links:
   - label: "Repo"
@@ -89,7 +89,7 @@ sections:
       - src: "../../assets/blocks/mount-sinai/confusion-matrix.png"
         alt: "Random forest confusion matrix across all eight emotions"
 otherWork:
-  heading: "Other Work at the Schiller Lab"
+  heading: "Mapping Conversations: From Sentence Embeddings to Emotion Clustering"
   body: |
     I worked with the Schiller Lab from May 2024 to February 2026, under the guidance of Dr. Ella Podvalny. The starting goal was to find relationships between the language of two speakers in conversation, a direction with little existing research. Before branching off into audio sentiment analysis, I researched speaker diarization (separating a recording by who is speaking), voice activity detection and pause patterns, pitch and volume, transcription and forced alignment (timestamping each word), semantic analysis, and text-based sentiment analysis.
 
@@ -103,6 +103,7 @@ otherWork:
     The conversation was split into 65 phrases, 18 from one speaker and 47 from the other. t-SNE was run with a perplexity of 2, which emphasizes very local neighborhoods, and a fixed random state.
 
     Two limitations stood out. The model was not trained on spoken language, which is full of fragments and filler words, and reducing the dimensions can distort distances: in the 3D version, “you are looking” and “you’re looking okay” landed far apart.
+  tools: ["Python", "SpeechBrain", "pyannote.audio", "torchaudio", "Librosa", "WebRTC VAD", "Sentence-Transformers", "vaderSentiment", "Hugging Face Transformers"]
   images:
     - src: "../../assets/blocks/mount-sinai/conversation-2d.png"
       alt: "Two-dimensional plot of phrase embeddings from a two-speaker conversation, with each speaker in a different color and lines following the order of speech"
@@ -148,7 +149,7 @@ images:
   - src: "../../assets/blocks/mount-sinai/2.svg"
     alt: "Placeholder image 2 for the speech emotion project"
     caption: "[Placeholder image] Output figure — filler"
-tools: ["Python", "Librosa", "Parselmouth", "scikit-learn", "TensorFlow"]
+tools: ["Python", "Librosa", "Parselmouth", "TensorFlow"]
 isOther: false
 ---
 Body is intentionally unused — see src/content.config.ts for why primaryDescription

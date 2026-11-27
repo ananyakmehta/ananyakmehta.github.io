@@ -19,6 +19,7 @@ interface Props {
     heading: string;
     link?: { label: string; url: string };
     afterLink?: string;
+    tools?: string[];
     more?: Row[];
   };
 }
@@ -79,6 +80,14 @@ const rows = [work, ...(work.more ?? [])].map((row, i) => ({
       </div>
     ))
   }
+
+  {
+    work.tools && (
+      <p class="other-tools">
+        <span>Tools:</span> {work.tools.join(' · ')}
+      </p>
+    )
+  }
 </section>
 
 <style>
@@ -106,6 +115,17 @@ const rows = [work, ...(work.more ?? [])].map((row, i) => ({
   /* Text stays first in the page's source, so it still leads when stacked. */
   .pictures-left .other-images {
     order: -1;
+  }
+
+  .other-tools {
+    margin: 2.5rem 0 0;
+    font-size: 0.78rem;
+    color: var(--page-text-dim);
+  }
+
+  .other-tools span {
+    font-weight: 600;
+    margin-right: 0.3rem;
   }
 
   h2 {

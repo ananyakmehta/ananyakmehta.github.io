@@ -5,8 +5,8 @@ affiliation: "Independent"
 priority: 3
 dateStart: "2025-08"
 dateEnd: "2026-03"
-typeTags: ["project", "research"]
-topicTags: ["ml", "signal-processing"]
+typeTags: ["research", "independent"]
+topicTags: ["biomechanics", "ml"]
 cardSummary: "Small-scale study on whether joint motion alone can show gait-injury risk without force plate data"
 links:
   - label: "Repo"

@@ -5,8 +5,8 @@ affiliation: "Independent"
 priority: 5
 dateStart: "2023-09"
 dateEnd: "2024-05"
-typeTags: ["project", "research"]
-topicTags: ["ml", "signal-processing", "mechanical-design"]
+typeTags: ["independent"]
+topicTags: ["biomechanics", "neuroscience", "robotics", "mechanical-design", "ml"]
 cardSummary: "A scaled walking platform for uneven terrain, steered by classifying imagined left and right hand movement from EEG data."
 headerLinks:
   - label: "The full engineering notebook can be found here"
@@ -74,7 +74,7 @@ sections:
 heroImage:
   src: "../../assets/blocks/mobility-platform/hero.svg"
   alt: "Placeholder hero image for the mobility platform"
-tools: ["Fusion 360", "Python", "MNE", "scikit-learn", "Raspberry Pi", "Arduino"]
+tools: ["Fusion 360", "Python", "MNE", "Raspberry Pi", "Arduino"]
 isOther: false
 ---
 Body is intentionally unused — see src/content.config.ts for why primaryDescription
