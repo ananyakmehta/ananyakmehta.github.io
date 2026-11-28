@@ -1,5 +1,5 @@
 ---
-title: "GT Research"
+title: "Two-phase Fluids Simulation Research"
 slug: "gt-research"
 affiliation: "Flow Physics & Computational Science / Jain Lab @ Georgia Tech"
 priority: 2
@@ -7,21 +7,19 @@ dateStart: "2026-01"
 dateEnd: "2026-09"
 typeTags: ["research", "internship", "lab"]
 topicTags: ["fluids-aero", "simulation", "ml"]
-cardSummary: "[Placeholder] Ongoing aero/fluids research at Georgia Tech."
-primaryDescription: "[Placeholder copy] Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat — standing in for the real lab summary. This is the full detail-page description, noticeably longer than the one-line card summary above."
+cardSummary: "Researching integration of ML in transport equations for two-phase fluid simulation."
+# Shows only the title, banner and a "coming soon" message until there is a writeup.
+underConstruction: true
+banner:
+  - src: "../../assets/blocks/gt-research/fragmented-droplet-round1.png"
+    alt: "Model predictions for a fragmented droplet beside the input and ground truth"
+  - src: "../../assets/blocks/gt-research/model-comparison-round2.png"
+    alt: "Predictions from four models for a deformed droplet beside the input and ground truth"
+  - src: "../../assets/blocks/gt-research/model-comparison-round5.png"
+    alt: "Predictions from several models for many droplet fragments beside the input and ground truth"
 heroImage:
-  src: "../../assets/blocks/gt-research/hero.svg"
-  alt: "Placeholder hero image for GT Research"
-images:
-  - src: "../../assets/blocks/gt-research/1.svg"
-    alt: "Placeholder image 1 for GT Research"
-    caption: "[Placeholder image] Rig setup — filler"
-  - src: "../../assets/blocks/gt-research/2.svg"
-    alt: "Placeholder image 2 for GT Research"
-    caption: "[Placeholder image] Data plot — filler"
-tools: ["MATLAB", "SolidWorks", "LabVIEW"]
-currentWork: "[Placeholder] Currently iterating on filler-stage-two of the rig, chasing down a measurement inconsistency that is itself entirely fictional for this pass."
+  src: "../../assets/blocks/gt-research/card-droplets.png"
+  alt: "Rows of model predictions for a droplet as it deforms and breaks apart"
 isOther: false
 ---
-Body is intentionally unused — see src/content.config.ts for why primaryDescription
-lives in frontmatter instead of here.
+Body is intentionally unused — see src/content.config.ts.

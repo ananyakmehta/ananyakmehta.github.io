@@ -25,6 +25,7 @@ interface Props {
     publication?: { title: string };
     typeTags: string[];
     topicTags: string[];
+    underConstruction?: boolean;
   };
 }
 
@@ -56,6 +57,9 @@ const leadingWords = words.map((w) => `${w} `).join('');
       <p class="card-meta">{formatDateRange(block.dateStart, block.dateEnd)}</p>
       {/* Independent work is already marked by its pill. */}
       {block.affiliation !== 'Independent' && <p class="card-meta">{block.affiliation}</p>}
+      {block.underConstruction && (
+        <p class="card-soon">This page is under construction, coming soon…</p>
+      )}
       <div class="card-pills">
         <TagPills types={block.typeTags} topics={block.topicTags} />
       </div>
@@ -148,6 +152,12 @@ const leadingWords = words.map((w) => `${w} `).join('');
     margin: 0.2rem 0 0;
     color: var(--page-text-dim);
     font-size: 0.78rem;
+  }
+
+  .card-soon {
+    margin: 0.7rem 0 0;
+    color: var(--accent-soft);
+    font-size: 0.85rem;
   }
 
   .card-pills {

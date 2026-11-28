@@ -110,7 +110,10 @@ const blockSchema = z.object({
   // DD_initial_build.md §3.2 (unchanged reasoning in v2): lives in frontmatter, not the
   // markdown body, so the block object is fully described by validated frontmatter
   // alone. Full detail-page description only — never shown on the index card.
-  primaryDescription: z.string(),
+  primaryDescription: z.string().optional(),
+  // A project with no writeup yet: its card says so in red, and its page holds only the
+  // title, banner and a "coming soon" message.
+  underConstruction: z.boolean().default(false),
   award: z.string().optional(),
   links: z.array(linkSchema).optional(),
   // Lines shown between the tags and the description, each "label: <linked url>".
