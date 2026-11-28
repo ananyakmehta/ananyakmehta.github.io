@@ -4,7 +4,6 @@ slug: "cad-car"
 affiliation: "Independent"
 priority: 1
 dateStart: "2025-11"
-typeTags: ["independent"]
 topicTags: ["mechanical-design", "fluids-aero", "simulation"]
 cardSummary: "An independent, long term project to design various parts of an F1 car, focusing on aerodynamic performance."
 # Shows only the title, banner and a "coming soon" message until there is a writeup.

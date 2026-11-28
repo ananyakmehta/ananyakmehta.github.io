@@ -5,7 +5,6 @@ affiliation: "Flow Physics & Computational Science / Jain Lab @ Georgia Tech"
 priority: 2
 dateStart: "2026-01"
 dateEnd: "2026-09"
-typeTags: ["research", "internship", "lab"]
 topicTags: ["fluids-aero", "simulation", "ml"]
 cardSummary: "Researching integration of ML in transport equations for two-phase fluid simulation."
 # Shows only the title, banner and a "coming soon" message until there is a writeup.

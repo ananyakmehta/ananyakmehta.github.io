@@ -8,7 +8,7 @@
 // whole site's headings/nav.
 import '../styles/global.css';
 import ReactiveHalftoneBackground from '../components/ReactiveHalftoneBackground.svelte';
-import StaticModeToggle from '../components/StaticModeToggle.svelte';
+import RainbowGridToggle from '../components/RainbowGridToggle.svelte';
 
 interface Props {
   title: string;
@@ -31,7 +31,7 @@ const { title } = Astro.props;
   </head>
   <body>
     <ReactiveHalftoneBackground client:load />
-    <StaticModeToggle client:load />
+    <RainbowGridToggle client:load />
     <div class="page-content">
       <slot />
     </div>

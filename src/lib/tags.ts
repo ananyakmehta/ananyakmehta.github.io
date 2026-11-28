@@ -1,15 +1,7 @@
-// The pills on project pages and the home page. Red ones (`typeTags`) say what kind of
-// work it was; green ones (`topicTags`) name the technical fields.
+// The technical fields a project can be tagged with (`topicTags`).
 
-// Order here is the order they're listed in on the home page. Each project lists its own
-// pills in the order they should show on it.
-export const TYPE_TAG_LABELS: Record<string, string> = {
-  research: 'Research',
-  internship: 'Internship',
-  lab: 'Lab',
-  independent: 'Independent',
-};
-
+// Order here is the order of the home page's filter row. Each project lists its own tags
+// in the order they should show on it; its card shows the first three.
 export const TOPIC_TAG_LABELS: Record<string, string> = {
   'fluids-aero': 'Fluids & Aero',
   simulation: 'Simulation',

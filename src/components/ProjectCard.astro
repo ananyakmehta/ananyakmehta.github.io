@@ -1,6 +1,6 @@
 ---
 // DD_v2.md §4.2 — sparse index card. Explicitly NOT shown here: full description,
-// tags, tools, links, versions, sub-items, the supplementary images array — all of
+// tools, links, versions, sub-items, the supplementary images array — all of
 // that lives on the detail page only (§6). The card's job is to make someone want to
 // click, not tell the whole story.
 //
@@ -9,7 +9,7 @@
 import { Image } from 'astro:assets';
 import { getBlockAsset } from '../lib/blockAssets';
 import { withBase } from '../lib/url';
-import { formatDateRange } from '../lib/dates';
+import { formatShortDateRange } from '../lib/dates';
 import JumpLink from './JumpLink.astro';
 import TagPills from './TagPills.astro';
 
@@ -21,9 +21,8 @@ interface Props {
     dateStart: string;
     dateEnd?: string;
     affiliation: string;
-    heroImage: { src: string; alt: string };
     publication?: { title: string };
-    typeTags: string[];
+    heroImage: { src: string; alt: string };
     topicTags: string[];
     underConstruction?: boolean;
   };
@@ -44,7 +43,7 @@ const leadingWords = words.map((w) => `${w} `).join('');
   <article
     class="project-card"
     id={`project-${block.slug}`}
-    data-tags={[...block.typeTags, ...block.topicTags].join(' ')}
+    data-tags={block.topicTags.join(' ')}
   >
     <Image src={heroAsset} alt={block.heroImage.alt} width={400} height={234} class="card-image" />
     <div class="card-body">
@@ -54,15 +53,11 @@ const leadingWords = words.map((w) => `${w} `).join('');
         </a>
       </h3>
       <p class="card-summary">{block.cardSummary}</p>
-      <p class="card-meta">{formatDateRange(block.dateStart, block.dateEnd)}</p>
-      {/* Independent work is already marked by its pill. */}
-      {block.affiliation !== 'Independent' && <p class="card-meta">{block.affiliation}</p>}
-      {block.underConstruction && (
-        <p class="card-soon">This page is under construction, coming soon…</p>
-      )}
-      <div class="card-pills">
-        <TagPills types={block.typeTags} topics={block.topicTags} />
-      </div>
+      <p class="card-meta">
+        {formatShortDateRange(block.dateStart, block.dateEnd)} · {block.affiliation}
+        {block.underConstruction && <> · <em>Page coming soon</em></>}
+      </p>
+      <TagPills topics={block.topicTags} max={3} />
     </div>
   </article>
   {
@@ -97,7 +92,8 @@ const leadingWords = words.map((w) => `${w} `).join('');
     padding: 1.25rem;
     border: 1px solid transparent;
     border-radius: 10px;
-    transition: opacity 200ms ease, background 200ms ease, border-color 200ms ease;
+    transition: opacity 200ms ease, filter 200ms ease, background 200ms ease,
+      border-color 200ms ease, box-shadow 200ms ease;
   }
 
   /* Lines up with the card's text column. Outside the card, which is one big link. */
@@ -149,19 +145,10 @@ const leadingWords = words.map((w) => `${w} `).join('');
   }
 
   .card-meta {
-    margin: 0.2rem 0 0;
+    margin: 0 0 0.65rem;
     color: var(--page-text-dim);
     font-size: 0.78rem;
-  }
-
-  .card-soon {
-    margin: 0.7rem 0 0;
-    color: var(--accent-soft);
-    font-size: 0.85rem;
-  }
-
-  .card-pills {
-    margin-top: 0.7rem;
+    line-height: 1.5;
   }
 
   .project-card:hover,
@@ -169,12 +156,13 @@ const leadingWords = words.map((w) => `${w} `).join('');
   .project-card:global(.is-matched) {
     background: var(--card-hover-bg);
     border-color: var(--card-hover-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
   .project-card:hover .card-title a,
   .project-card:focus-within .card-title a,
   .project-card:global(.is-matched) .card-title a {
-    color: var(--accent);
+    color: var(--card-hover-title);
   }
 
   .project-card:hover .arrow,
@@ -184,19 +172,27 @@ const leadingWords = words.map((w) => `${w} `).join('');
   }
 
   @media (hover: hover) and (min-width: 901px) {
-    :global(.project-list:hover) .project-card:not(:hover) {
+    :global(.project-list:has(.project-card:hover)) .project-card:not(:hover) {
       opacity: 0.5;
     }
   }
 
-  /* While a pill filter is on, the matches stay lit and the rest dim, wherever the
-     pointer is. */
-  :global(.project-list.filtering) .project-card:global(:not(.is-matched)):not(:hover) {
-    opacity: 0.5;
+  /* While a filter is on, the matches stay lit and the rest turn grey and dim, pictures
+     included. Pointing at or tabbing to one brings it back. */
+  :global(.project-list.filtering)
+    .project-card:global(:not(.is-matched)):not(:hover):not(:focus-within) {
+    opacity: 0.4;
+    filter: grayscale(1);
   }
 
   :global(.project-list.filtering) .project-card:global(.is-matched):global(.is-matched) {
     opacity: 1;
+  }
+
+  /* A filtered-out project's publication line greys out with it. */
+  :global(.project-list.filtering .card-reveal:not(:has(.is-matched)) .card-publication:not(:hover):not(:focus-within)) {
+    opacity: 0.4;
+    filter: grayscale(1);
   }
 
   @media (max-width: 560px) {

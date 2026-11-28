@@ -25,7 +25,6 @@ import SectionMedia from './SectionMedia.astro';
 import OtherWork from './OtherWork.astro';
 import TagPills from './TagPills.astro';
 import HeroBanner from './HeroBanner.astro';
-import Bulldozer from './Bulldozer.astro';
 import { getBlockAsset } from '../lib/blockAssets';
 import { withBase } from '../lib/url';
 import { splitParagraphs } from '../lib/text';
@@ -117,18 +116,16 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
   <div class="detail-body">
     <p class="under-construction">
       This page is under construction… coming soon!<br />
-      Email me at <a href="mailto:ananya.k.mehta@gmail.com">ananya.k.mehta@gmail.com</a> for{' '}
-      <span class="last-words">questions<Bulldozer /></span>
+      Email me at <a href="mailto:ananya.k.mehta@gmail.com">ananya.k.mehta@gmail.com</a> for questions
     </p>
   </div>
   ) : (
   <div class="detail-body">
     <p class="date-range">{dateRange}</p>
-    {/* Independent work is already marked by its pill. */}
-    {block.affiliation !== 'Independent' && <p class="affiliation">{block.affiliation}</p>}
+    <p class="affiliation">{block.affiliation}</p>
 
     <div class="tags">
-      <TagPills types={block.typeTags} topics={block.topicTags} />
+      <TagPills topics={block.topicTags} />
     </div>
 
     {
@@ -319,7 +316,7 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
   }
 
   .top-back-link:hover {
-    color: var(--accent);
+    color: var(--link);
   }
 
   .detail-body {
@@ -371,11 +368,11 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
   }
 
   .header-links a {
-    color: var(--accent);
+    color: var(--link);
   }
 
   .header-links a:hover {
-    color: var(--accent-soft);
+    color: var(--link-hover);
   }
 
   .description {
@@ -537,27 +534,24 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
   }
 
   .under-construction a {
-    color: var(--accent);
+    color: var(--link);
     overflow-wrap: anywhere;
   }
 
   .under-construction a:hover {
-    color: var(--accent-soft);
-  }
-
-  /* Keeps the bulldozer on the same line as the last word. */
-  .last-words {
-    white-space: nowrap;
+    color: var(--link-hover);
   }
 
   .project-note {
     margin: 1.5rem 0 0;
-    color: var(--accent-soft);
+    color: var(--page-text-dim);
+    font-size: 0.9rem;
+    font-style: italic;
     line-height: 1.6;
   }
 
   .project-note a {
-    color: inherit;
+    color: var(--link);
     text-decoration: underline;
   }
 
@@ -623,7 +617,7 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
   }
 
   .back-link:hover {
-    color: var(--accent);
+    color: var(--link);
   }
 </style>
 

@@ -1,117 +1,51 @@
 ---
-// Red pills for kinds of work, green pills for technical fields (see src/lib/tags.ts).
-// With `stacked`, the greens start on their own line under the reds. With `filters`,
-// each pill is a button that highlights matching projects (script in pages/index.astro).
-import { TYPE_TAG_LABELS, TOPIC_TAG_LABELS } from '../lib/tags';
+// A project's technical fields as outlined tags (see src/lib/tags.ts). With `max`, only
+// the first few show, plus whichever one the home page's filter has selected (`is-active`,
+// set by the script in pages/index.astro).
+import { TOPIC_TAG_LABELS } from '../lib/tags';
 
 interface Props {
-  types: string[];
   topics: string[];
-  stacked?: boolean;
-  filters?: boolean;
+  max?: number;
 }
 
-const { types, topics, stacked = false, filters = false } = Astro.props;
-const rows = [
-  { kind: 'type', pills: types.map((t) => ({ tag: t, label: TYPE_TAG_LABELS[t] ?? t })) },
-  { kind: 'topic', pills: topics.map((t) => ({ tag: t, label: TOPIC_TAG_LABELS[t] ?? t })) },
-].filter((row) => row.pills.length > 0);
+const { topics, max = Infinity } = Astro.props;
 ---
 
-<div class:list={['tag-pills', { stacked }]}>
+<ul class="tag-pills" aria-label="Technical fields">
   {
-    rows.map((row) => (
-      <ul aria-label={row.kind === 'type' ? 'Kinds of work' : 'Technical fields'}>
-        {row.pills.map(({ tag, label }) =>
-          filters ? (
-            <li>
-              <button type="button" class={`pill ${row.kind}`} data-filter={tag} aria-pressed="false">
-                {label}
-              </button>
-            </li>
-          ) : (
-            <li class={`pill ${row.kind}`} data-tag={tag}>{label}</li>
-          )
-        )}
-      </ul>
+    topics.map((tag, i) => (
+      <li class:list={['pill', { extra: i >= max }]} data-tag={tag}>
+        {TOPIC_TAG_LABELS[tag] ?? tag}
+      </li>
     ))
   }
-</div>
+</ul>
 
 <style>
   .tag-pills {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-  }
-
-  .tag-pills.stacked {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  ul {
-    display: contents;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .stacked ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
   .pill {
     font-size: 0.72rem;
     line-height: 1.5;
-    padding: 0.2rem 0.65rem;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid var(--info-border);
     border-radius: 999px;
+    color: var(--info);
   }
 
-  .pill.type {
-    background: var(--pill-type-bg);
-    color: var(--pill-text);
+  .pill.extra:global(:not(.is-active)) {
+    display: none;
   }
 
-  .pill.topic {
-    background: var(--pill-topic-bg);
-    color: var(--pill-text);
-  }
-
-  button.pill {
-    display: block;
-    border: none;
-    font: inherit;
-    font-size: 0.72rem;
-    line-height: 1.5;
-    cursor: pointer;
-    transition: background 150ms ease, color 150ms ease;
-  }
-
-  /* Hover only where there's a real pointer, so a tapped pill doesn't stay lit. */
-  @media (hover: hover) {
-    button.pill.type:hover {
-      background: var(--pill-type-hover);
-    }
-
-    button.pill.topic:hover {
-      background: var(--pill-topic-hover);
-    }
-  }
-
-  /* The selected filter, and the same pill on each project it matches (`is-active`, set
-     by the script in pages/index.astro). */
-  .pill.type:global(.is-active),
-  button.pill.type[aria-pressed='true'] {
-    background: var(--pill-type-active);
-    color: var(--pill-type-active-text);
-  }
-
-  .pill.topic:global(.is-active),
-  button.pill.topic[aria-pressed='true'] {
-    background: var(--pill-topic-active);
-    color: var(--pill-topic-active-text);
+  .pill:global(.is-active) {
+    background: var(--info-fill);
   }
 </style>

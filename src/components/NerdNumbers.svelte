@@ -2,7 +2,7 @@
   // Reusable "nerd numbers" collapsible aside — direct instruction: an optional
   // per-section dropdown for extra detail/stats, default retracted (flipped from an
   // earlier default-expanded pass per direct feedback), that expands/retracts on
-  // click, in a distinct (light red) color from the regular body text, and built to
+  // click, in a distinct (accent) color from the regular body text, and built to
   // scale to any project's sections rather than being specific to one. Driven
   // entirely by the `sections[].nerdNumbers` field in the content collection (see
   // src/content.config.ts) — ProjectDetail.astro renders one of these per section
@@ -47,15 +47,12 @@
     font: inherit;
     font-size: 0.85rem;
     font-weight: 600;
-    /* Distinct from the surrounding white/dim body text per direct instruction — a
-       very light red, defined once in global.css so every instance of this
-       component (any project, any section) stays in sync. */
-    color: var(--nerd-text);
+    color: var(--link);
     cursor: pointer;
   }
 
   .toggle:hover {
-    color: var(--nerd-text-hover);
+    color: var(--link-hover);
   }
 
   .chevron {
@@ -94,7 +91,7 @@
 
   .body-wrap :global(p) {
     margin: 0.6rem 0 0;
-    color: var(--nerd-text);
+    color: var(--info-text);
     line-height: 1.6;
   }
 

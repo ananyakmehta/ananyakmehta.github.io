@@ -33,7 +33,7 @@
   // trail point is still alive; idle (no recent movement) it draws once and stops,
   // rather than paying every-frame cost for a static picture.
   import { onMount } from 'svelte';
-  import { getStaticModeEnabled, onStaticModeChange } from '../lib/staticMode';
+  import { getRainbowGridEnabled, onRainbowGridChange } from '../lib/rainbowGrid';
 
   let canvas = $state(null);
 
@@ -49,7 +49,7 @@
   const TRAIL_LIFETIME = 500; // ms — "lingers for half a second"
   const TRAIL_SAMPLE_INTERVAL = 30; // ms between recorded trail points; dense enough for a smooth, unbroken trail
   const REVEAL_THRESHOLD = 0.15; // activation level before a dot's color starts shifting toward rainbow at all
-  const RAINBOW_COLORS = ['#e63946', '#a7c957', '#6a994e', '#386641', '#ce4257']; // per direct instruction
+  const RAINBOW_COLORS = ['#1f3b63', '#3f6aa8', '#8fb3e8', '#bed4f5', '#f0913f']; // the site's blues and orange
 
   // Text-avoidance: per direct feedback, the grown/colored grid was landing right
   // behind readable text and making it harder to read. Rather than a z-index trick
@@ -90,12 +90,10 @@
 
   onMount(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Static mode toggle (bottom-right corner, StaticModeToggle.svelte) — direct
-    // instruction. Gates the same mousemove-driven reactivity reducedMotion
-    // already gates below, so switching it on leaves exactly the flat,
-    // rest-state dot grid (no arms, no rainbow reveal) with nothing extra to
-    // special-case in draw() itself.
-    let staticModeEnabled = getStaticModeEnabled();
+    // The corner toggle (RainbowGridToggle.svelte). Until it's on, the mousemove-driven
+    // reactivity is off, leaving exactly the flat, rest-state dot grid (no arms, no
+    // colour) with nothing extra to special-case in draw() itself.
+    let gridEnabled = getRainbowGridEnabled();
     const ctx = canvas.getContext('2d');
     ctx.lineCap = 'round';
     const styles = getComputedStyle(document.documentElement);
@@ -209,7 +207,7 @@
     }
 
     function handleMove(e) {
-      if (staticModeEnabled) return;
+      if (!gridEnabled) return;
       const now = performance.now();
       if (now - lastSample > TRAIL_SAMPLE_INTERVAL) {
         lastSample = now;
@@ -218,9 +216,9 @@
       }
     }
 
-    function handleStaticModeChange(value) {
-      staticModeEnabled = value;
-      if (staticModeEnabled) {
+    function handleGridChange(value) {
+      gridEnabled = value;
+      if (!gridEnabled) {
         // Snap straight to rest instead of waiting out the trail's normal
         // TRAIL_LIFETIME decay — "static" should read as instantly still, not
         // a slow fade after the toggle's already been flipped on.
@@ -247,7 +245,7 @@
       document.addEventListener('visibilitychange', handleVisibility);
     }
     window.addEventListener('resize', handleResize);
-    const unsubscribeStaticMode = onStaticModeChange(handleStaticModeChange);
+    const unsubscribeGrid = onRainbowGridChange(handleGridChange);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
@@ -255,7 +253,7 @@
       window.removeEventListener('mousemove', handleMove);
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', handleVisibility);
-      unsubscribeStaticMode();
+      unsubscribeGrid();
     };
   });
 </script>

@@ -5,7 +5,6 @@ affiliation: "Independent"
 priority: 5
 dateStart: "2023-09"
 dateEnd: "2024-05"
-typeTags: ["independent"]
 topicTags: ["biomechanics", "neuroscience", "robotics", "mechanical-design", "ml"]
 cardSummary: "A scaled walking platform for uneven terrain, steered by classifying imagined left and right hand movement from EEG data."
 banner:
