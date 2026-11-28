@@ -24,3 +24,12 @@ function formatMonth(value: string): string {
 export function formatDateRange(start: string, end?: string): string {
   return `${formatMonth(start)} – ${end ? formatMonth(end) : 'Present'}`;
 }
+
+// The card's compact form: "Jan – Sep 2026", "Nov 2025 – Present".
+export function formatShortDateRange(start: string, end?: string): string {
+  const short = (value: string) => `${MONTHS[Number(value.slice(5)) - 1].slice(0, 3)}`;
+  const year = (value: string) => value.slice(0, 4);
+  if (!end) return `${short(start)} ${year(start)} – Present`;
+  const from = year(start) === year(end) ? short(start) : `${short(start)} ${year(start)}`;
+  return `${from} – ${short(end)} ${year(end)}`;
+}

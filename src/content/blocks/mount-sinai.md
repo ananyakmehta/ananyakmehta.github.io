@@ -5,7 +5,6 @@ affiliation: "Schiller Lab @ Mount Sinai"
 priority: 4
 dateStart: "2024-05"
 dateEnd: "2026-02"
-typeTags: ["research", "internship", "lab"]
 topicTags: ["neuroscience", "nlp", "ml"]
 cardSummary: "Research on ML emotion recognition in speech/audio, focusing on effects of audio length, acoustic features, and model complexity."
 links:

@@ -11,8 +11,6 @@ import { glob } from 'astro/loaders';
 // pointing at the same `src/content/blocks/` directory. The Zod schema itself is
 // otherwise unchanged from what the doc specifies.
 
-const typeTagEnum = z.enum(['research', 'internship', 'lab', 'independent']);
-
 const topicTagEnum = z.enum([
   'fluids-aero',
   'simulation',
@@ -102,7 +100,6 @@ const blockSchema = z.object({
   affiliation: z.string(), // lab name, or "Independent" for personal projects
   dateStart: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), // "YYYY-MM"
   dateEnd: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(), // absent = ongoing
-  typeTags: z.array(typeTagEnum),
   topicTags: z.array(topicTagEnum),
   // Inert metadata in v2 — no filtering UI consumes these anymore (DD_v2 §2.3), but
   // they still render as small non-interactive labels on the detail page (§6.3).
@@ -111,7 +108,7 @@ const blockSchema = z.object({
   // markdown body, so the block object is fully described by validated frontmatter
   // alone. Full detail-page description only — never shown on the index card.
   primaryDescription: z.string().optional(),
-  // A project with no writeup yet: its card says so in red, and its page holds only the
+  // A project with no writeup yet: its card says so, and its page holds only the
   // title, banner and a "coming soon" message.
   underConstruction: z.boolean().default(false),
   award: z.string().optional(),
@@ -125,7 +122,7 @@ const blockSchema = z.object({
   // section text); a project that has any entries here uses exactly those instead,
   // however many there are (1-4), not a mix of real and placeholder slots.
   sections: z.array(detailSectionSchema).max(4).optional(),
-  // A caveat shown in light red under the top description. Email addresses become links.
+  // A caveat shown in grey italics under the top description. Email addresses become links.
   note: z.string().optional(),
   // A row of pictures under the writeup, just above the tools line.
   gallery: z.array(imageSchema).optional(),

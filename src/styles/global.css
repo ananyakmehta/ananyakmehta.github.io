@@ -1,66 +1,45 @@
 /*
- * DD_v2.1.md §5.1/§5.4 — site-wide palette (open item, proposed here — NOT locked).
+ * Site palette ("blueprint navy"): paper and deep navy neutrals for surfaces and text,
+ * navy for the name and structure, and one orange accent for links, contact icons and
+ * project tags.
  *
- * --page-bg and --halftone-dot (the *rest*, untouched dot color) are both per direct
- * instruction — this palette has been iterated live, not derived from the doc. The dot
- * is deliberately only slightly lighter than the background.
- *
- * The *touched* dot colors are a scratch-off style reveal over a fixed palette: see
- * RAINBOW_COLORS in ReactiveHalftoneBackground.svelte, where each dot position is
- * deterministically assigned one of those colors.
- *
- * --page-bg IS the halftone's base tone — they're the same color by spec (§5.1: "the
- * site's one signature background element"), not a page background with a separate
- * effect layered on top. --halftone-dot is read directly by
- * ReactiveHalftoneBackground.svelte via getComputedStyle at runtime, so this file
- * stays the single source of truth for that color rather than duplicating the hex
- * string into the component.
- *
- * Flag any of this for adjustment — it's all in one place specifically so it's cheap
- * to change.
+ * --page-bg is also the base tone of the background grid, and --halftone-dot its resting
+ * dot colour; ReactiveHalftoneBackground.svelte reads both at runtime.
  */
 :root {
-  --page-bg: #0c070e;
-  --page-text: #e8e8ee;
-  --page-text-dim: #9a9aa6;
+  --page-bg: #0e1520;
+  --page-text: #e8ecf2;
+  --page-text-dim: #98a3b3;
 
-  --halftone-dot: #170e1b;
+  --halftone-dot: #192335;
 
-  /* The home page hero column only (Hero.astro) — a light panel contrasting with the dark
-     background everywhere else, per direct instruction. */
-  --hero-bg: #f4effa;
-  --hero-text: #0c070e;
-  --hero-text-dim: #55495e;
-  --hero-accent: #780000; /* name and contact icons */
-  --hero-accent-hover: #ad2831; /* contact icons on hover */
-  --edge-bar: #780000; /* bar down the left edge of the screen */
-  --mat-line: #a53860; /* cutting-mat grid (CuttingMat.astro) */
+  /* The home page's left column (Hero.astro). */
+  --hero-bg: #f2f5f9;
+  --hero-text: #121c2b;
+  --hero-text-dim: #44505f;
 
-  /* Panel behind a hovered project card (ProjectCard.astro). */
-  --card-hover-bg: rgba(244, 239, 250, 0.05);
-  --card-hover-border: rgba(244, 239, 250, 0.1);
+  --brand: #1f3b63; /* name, side stripe, cutting-mat grid */
+  /* The orange, deepened so links and icons stay readable on the light panel. */
+  --hero-link: #b25010;
+  --hero-link-hover: #8a3d0a;
 
-  --accent: #e63946;
-  --accent-soft: #f27d87;
+  --link: #f0913f; /* links on the dark background */
+  --link-hover: #f8b57c;
 
-  /* Pills: red for kinds of work, the background grid's dark green for technical fields. */
-  --pill-type-bg: #780000;
-  --pill-topic-bg: #386641;
-  --pill-text: #f4effa;
-  /* Filter buttons on the home page: a step lighter on hover, light with dark text while
-     selected. */
-  --pill-type-hover: #a4161a;
-  --pill-topic-hover: #4c8558;
-  --pill-type-active: #f2a7ac;
-  --pill-type-active-text: #3d0004;
-  --pill-topic-active: #b7d9a8;
-  --pill-topic-active-text: #10240f;
+  --info: #f0913f; /* tags and technical asides */
+  --info-hover: #f8b57c;
+  --info-text: #eed3bd; /* paler, for whole paragraphs */
+  --info-border: rgba(240, 145, 63, 0.5);
+  --info-fill: rgba(240, 145, 63, 0.26);
 
-  /* "Nerd numbers" collapsible-aside text (NerdNumbers.svelte): a very light red, so it
-     stays visibly distinct from the regular white/dim body text. Used for both the
-     toggle label and its content on every project's detail page. */
-  --nerd-text: #f7b2b9;
-  --nerd-text-hover: #ffd3d8;
+  --rule: rgba(232, 236, 242, 0.12);
+
+  /* Panel behind a hovered or filtered-to project card (ProjectCard.astro): darker than
+     the page, with a light blue edge and title. */
+  --card-hover-bg: #060a12;
+  --card-hover-border: rgba(143, 179, 232, 0.7);
+  --card-hover-title: #8fb3e8;
+  --card-flash-fill: rgba(143, 179, 232, 0.2);
 
   /*
    * Display face is Raleway (swapped from Arvo per direct instruction; loaded below
@@ -137,8 +116,8 @@ a {
 @keyframes jump-flash {
   0%,
   65% {
-    background-color: rgba(230, 57, 70, 0.16);
-    box-shadow: 0 0 0 2px var(--accent);
+    background-color: var(--card-flash-fill);
+    box-shadow: 0 0 0 2px var(--card-hover-title);
   }
   100% {
     background-color: transparent;
@@ -149,7 +128,7 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .is-highlighted {
     animation: none;
-    background-color: rgba(230, 57, 70, 0.16);
-    box-shadow: 0 0 0 2px var(--accent);
+    background-color: var(--card-flash-fill);
+    box-shadow: 0 0 0 2px var(--card-hover-title);
   }
 }

@@ -61,7 +61,7 @@
 
   // Parachute canopies: where each one's base is centered, and its stripes (the middle
   // gore and the two either side of it).
-  const ORANGE = '#f26b1d';
+  const ORANGE = '#f0913f';
   const WHITE = '#ffffff';
   const CHUTES = [
     { x: 29, y: 38, outer: ORANGE, middle: WHITE },
@@ -93,19 +93,19 @@
     >
       <svg viewBox="0 3 60 106" aria-hidden="true">
         <g class="flame">
-          <path d="M22 104 Q30 140 38 104 Z" fill="#f28c28" />
-          <path d="M26 104 Q30 126 34 104 Z" fill="#ffd166" />
+          <path d="M22 104 Q30 140 38 104 Z" fill="#f0913f" />
+          <path d="M26 104 Q30 126 34 104 Z" fill="#ffd3a8" />
         </g>
         <!-- fins -->
-        <path d="M19 74 L5 102 L5 108 L19 100 Z" fill="#780000" />
-        <path d="M41 74 L55 102 L55 108 L41 100 Z" fill="#780000" />
+        <path d="M19 74 L5 102 L5 108 L19 100 Z" fill="#1f3b63" />
+        <path d="M41 74 L55 102 L55 108 L41 100 Z" fill="#1f3b63" />
         <!-- booster -->
         <path d="M19 44 H41 V100 H19 Z" fill="#ffffff" />
-        <path d="M19 52 H41 V58 H19 Z" fill="#780000" />
-        <path d="M23 100 H37 L39 106 H21 Z" fill="#33303a" />
+        <path d="M19 52 H41 V58 H19 Z" fill="#f0913f" />
+        <path d="M23 100 H37 L39 106 H21 Z" fill="#121c2b" />
         <!-- capsule: the part that comes back -->
-        <path d="M19 44 Q19 14 30 4 Q41 14 41 44 Z" fill="#a4161a" />
-        <circle cx="30" cy="29" r="5.5" fill="#cfe4f2" />
+        <path d="M19 44 Q19 14 30 4 Q41 14 41 44 Z" fill="#2f5a96" />
+        <circle cx="30" cy="29" r="5.5" fill="#bed4f5" />
       </svg>
     </button>
   {/if}
@@ -117,7 +117,7 @@
           <!-- lines -->
           <path
             d="M3 38 L55 66 M29 38 L57 65 M92 38 L63 65 M117 38 L65 66 M34 28 L58 64 M86 28 L62 64 M55 38 L58 65 M65 38 L62 65"
-            stroke="#8d8296"
+            stroke="#7d8ba3"
             stroke-width="0.8"
             fill="none"
           />
@@ -129,9 +129,9 @@
             </g>
           {/each}
           <!-- capsule -->
-          <path d="M48 87 Q48 69 60 61 Q72 69 72 87 Z" fill="#a4161a" />
-          <circle cx="60" cy="76" r="4.2" fill="#cfe4f2" />
-          <path d="M47 86 H73 L70 90 H50 Z" fill="#33303a" />
+          <path d="M48 87 Q48 69 60 61 Q72 69 72 87 Z" fill="#2f5a96" />
+          <circle cx="60" cy="76" r="4.2" fill="#bed4f5" />
+          <path d="M47 86 H73 L70 90 H50 Z" fill="#121c2b" />
         </svg>
       </div>
     </div>
@@ -185,7 +185,7 @@
   /* A soft shadow in place of outlines, so the white parts show on the pale panel. */
   .rocket svg,
   .swing svg {
-    filter: drop-shadow(0 1px 2px rgba(45, 25, 60, 0.4));
+    filter: drop-shadow(0 1px 2px rgba(18, 28, 43, 0.4));
   }
 
   .rocket.ready:hover,
@@ -234,7 +234,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    color: var(--hero-accent);
+    color: var(--hero-link);
     font-size: 0.8rem;
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -243,7 +243,7 @@
 
   .again:hover,
   .again:focus-visible {
-    color: var(--hero-accent-hover);
+    color: var(--hero-link-hover);
   }
 
   .smoke {
@@ -261,7 +261,7 @@
   }
 
   .puff {
-    fill: rgba(140, 128, 156, 0.42);
+    fill: rgba(105, 128, 163, 0.4);
     transform-box: fill-box;
     transform-origin: center;
     animation: billow 900ms ease-out both;

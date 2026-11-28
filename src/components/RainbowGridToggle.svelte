@@ -1,13 +1,8 @@
 <script>
-  // Direct instruction: a small persistent toggle in the very bottom-right corner
-  // of the viewport, labeled "static mode", off by default, whose own on/off state
-  // IS static mode directly — on disables the reactive halftone background's
-  // rainbow grid, off (the default) leaves it running normally — see
-  // src/lib/staticMode.ts for the shared localStorage + live-broadcast plumbing
-  // with ReactiveHalftoneBackground.svelte. Deliberately its own fixed-position
-  // element so it sits in the viewport's own corner at any width. Initial render defaults to "off" (matches the default in
-  // staticMode.ts) since localStorage isn't available at build/SSR time; onMount
-  // immediately corrects it to whatever was actually last chosen.
+  // A small switch in the bottom-right corner of the viewport that turns the
+  // background's rainbow grid on. Off by default — see src/lib/rainbowGrid.ts for the
+  // shared storage and broadcast. It renders off at build time, since localStorage isn't
+  // available then; onMount corrects it to whatever was last chosen.
   //
   // The whole control (label text + switch pill) is ONE <button>, not a small
   // switch with an inert label next to it — per direct feedback, only the tiny
@@ -16,39 +11,36 @@
   // amount) grows the actual hit area further still without moving the visible
   // switch's own on-screen position.
   import { onMount } from 'svelte';
-  import { getStaticModeEnabled, setStaticModeEnabled } from '../lib/staticMode';
+  import { getRainbowGridEnabled, setRainbowGridEnabled } from '../lib/rainbowGrid';
 
   let enabled = $state(false);
 
   onMount(() => {
-    enabled = getStaticModeEnabled();
+    enabled = getRainbowGridEnabled();
   });
 
   function toggle() {
     enabled = !enabled;
-    setStaticModeEnabled(enabled);
+    setRainbowGridEnabled(enabled);
   }
 </script>
 
 <button
   type="button"
-  class="static-mode-toggle"
+  class="grid-toggle"
   role="switch"
   aria-checked={enabled}
-  aria-label="Static mode"
+  aria-label="Enable rainbow grid"
   onclick={toggle}
 >
-  <span class="label-group">
-    <span class="label">static mode</span>
-    <span class="sublabel">(disables rainbow grid)</span>
-  </span>
+  <span class="label">enable rainbow grid</span>
   <span class="switch-track" class:on={enabled}>
     <span class="thumb" class:on={enabled}></span>
   </span>
 </button>
 
 <style>
-  .static-mode-toggle {
+  .grid-toggle {
     /* Fixed to the viewport, not the page — stays put in the corner regardless of
        scroll position. Bottom-right per direct instruction; z-index keeps it above
        ordinary page content (the halftone canvas is z-index:0, page content is
@@ -76,16 +68,9 @@
     transition: background 150ms ease;
   }
 
-  .static-mode-toggle:hover,
-  .static-mode-toggle:focus-visible {
+  .grid-toggle:hover,
+  .grid-toggle:focus-visible {
     background: rgba(255, 255, 255, 0.06);
-  }
-
-  .label-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.18rem;
-    user-select: none;
   }
 
   .label {
@@ -93,13 +78,11 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--page-text-dim);
-  }
-
-  .sublabel {
-    font-size: 0.68rem;
-    letter-spacing: 0.02em;
-    color: var(--page-text-dim);
-    opacity: 0.65;
+    user-select: none;
+    /* Two short lines, to cover less of the page behind. */
+    max-width: 9.5em;
+    line-height: 1.4;
+    text-align: right;
   }
 
   .switch-track {
@@ -114,8 +97,8 @@
   }
 
   .switch-track.on {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--link);
+    border-color: var(--link);
   }
 
   .thumb {
@@ -134,12 +117,12 @@
   }
 
   @media (max-width: 640px) {
-    .static-mode-toggle {
+    .grid-toggle {
       bottom: 0.3rem;
       right: 0.3rem;
     }
 
-    .label-group {
+    .label {
       display: none;
     }
   }
