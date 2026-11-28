@@ -6,12 +6,11 @@
 // LinkedIn/GitHub use their official marks (exact paths from Simple Icons, CC0-1.0,
 // fetched rather than reconstructed from memory). Email/Résumé aren't brands, so those
 // are simple hand-drawn line art.
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import CuttingMat from './CuttingMat.astro';
 import TagPills from './TagPills.astro';
 import { TYPE_TAG_LABELS, TOPIC_TAG_LABELS } from '../lib/tags';
-import portrait from '../assets/hero/portrait.svg';
+import Bulldozer from './Bulldozer.astro';
 import RocketLaunch from './RocketLaunch.svelte';
 
 // Every pill used on any project, in the order src/lib/tags.ts lists them.
@@ -45,7 +44,9 @@ const links = [
 
   {/* The photo sits centered between the top of the screen and the top of the name. */}
   <div class="portrait-zone">
-    <Image src={portrait} alt="Placeholder photo" width={1100} height={320} class="portrait" />
+    <div class="portrait">
+      <p>Photo coming soon<Bulldozer /></p>
+    </div>
   </div>
 
   <div class="hero-inner">
@@ -167,8 +168,19 @@ const links = [
     /* A fifth of the column's height, less a margin. */
     height: calc(20vh - 1.5rem);
     height: calc(20dvh - 1.5rem);
-    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--mat-line);
     border-radius: 12px;
+    background: var(--hero-bg);
+    color: var(--hero-text-dim);
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
+  .portrait p {
+    margin: 0;
   }
 
   .hero-inner {

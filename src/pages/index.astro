@@ -4,12 +4,13 @@
 // list scrolls on the right. Stacks into one column on narrow screens.
 //
 // The "Other" section sits at the bottom of the project list rather than on its own
-// `/other` page (left open by DD_v2 §2.1/§9): it only holds a QA filler entry so far.
+// `/other` page (left open by DD_v2 §2.1/§9). Until it has entries it says more is coming.
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import JumpLink from '../components/JumpLink.astro';
+import Bulldozer from '../components/Bulldozer.astro';
 
 const allBlocks = await getCollection('blocks');
 
@@ -30,7 +31,7 @@ const otherBlocks = allBlocks
   .map((b) => b.data);
 ---
 
-<Layout title="PWeb — Layout Pilot">
+<Layout title="Ananya Mehta">
   <div class="split">
     <div class="split-left">
       <Hero />
@@ -74,19 +75,15 @@ const otherBlocks = allBlocks
 
         {mainBlocks.map((block) => <ProjectCard block={block} />)}
 
-        {
-          otherBlocks.length > 0 && (
-            <>
-              <div class="section-divider other" role="separator">
-                <span class="label">Other</span>
-                <span class="line" />
-              </div>
-              {otherBlocks.map((block) => (
-                <ProjectCard block={block} />
-              ))}
-            </>
-          )
-        }
+        <div class="section-divider other" role="separator">
+          <span class="label">Other</span>
+          <span class="line" />
+        </div>
+        {otherBlocks.length > 0 ? (
+          otherBlocks.map((block) => <ProjectCard block={block} />)
+        ) : (
+          <p class="more-soon">More coming soon…<Bulldozer /></p>
+        )}
       </div>
     </main>
   </div>
@@ -174,6 +171,13 @@ const otherBlocks = allBlocks
 
   .section-divider.other {
     padding-top: 1.5rem;
+  }
+
+  .more-soon {
+    margin: 0;
+    padding: 0 1.25rem;
+    color: var(--page-text-dim);
+    font-size: 0.95rem;
   }
 
   .section-divider .line {

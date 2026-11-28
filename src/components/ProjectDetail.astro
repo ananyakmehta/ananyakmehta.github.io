@@ -25,6 +25,7 @@ import SectionMedia from './SectionMedia.astro';
 import OtherWork from './OtherWork.astro';
 import TagPills from './TagPills.astro';
 import HeroBanner from './HeroBanner.astro';
+import Bulldozer from './Bulldozer.astro';
 import { getBlockAsset } from '../lib/blockAssets';
 import { withBase } from '../lib/url';
 import { splitParagraphs } from '../lib/text';
@@ -112,6 +113,15 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     </div>
   </div>
 
+  {block.underConstruction ? (
+  <div class="detail-body">
+    <p class="under-construction">
+      This page is under construction… coming soon!<br />
+      Email me at <a href="mailto:ananyakmehta@gmail.com">ananyakmehta@gmail.com</a> for{' '}
+      <span class="last-words">questions<Bulldozer /></span>
+    </p>
+  </div>
+  ) : (
   <div class="detail-body">
     <p class="date-range">{dateRange}</p>
     {/* Independent work is already marked by its pill. */}
@@ -134,7 +144,7 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     }
 
     {
-      splitParagraphs(block.primaryDescription).map((p: string) => (
+      splitParagraphs(block.primaryDescription ?? '').map((p: string) => (
         <p class="description">{p}</p>
       ))
     }
@@ -222,6 +232,7 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
       ← Back to projects
     </a>
   </div>
+  )}
 </article>
 
 <style>
@@ -516,6 +527,27 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
     .detail-section.has-extra .detail-section-image {
       order: 1;
     }
+  }
+
+  .under-construction {
+    margin: 2rem 0 0;
+    font-size: 1.15rem;
+    line-height: 2.1;
+    text-align: center;
+  }
+
+  .under-construction a {
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+
+  .under-construction a:hover {
+    color: var(--accent-soft);
+  }
+
+  /* Keeps the bulldozer on the same line as the last word. */
+  .last-words {
+    white-space: nowrap;
   }
 
   .project-note {

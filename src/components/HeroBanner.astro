@@ -16,9 +16,12 @@ const pictures = Astro.props.images.map(({ asset, alt }) => {
 });
 // Two identical runs: when the first has scrolled its own width, the loop restarts unseen.
 const runs = [0, 1];
+// Wide pictures make a longer strip, so a loop takes longer to keep the speed readable.
+const totalShape = pictures.reduce((sum, p) => sum + p.width / p.height, 0);
+const seconds = Math.round(60 * Math.max(1, totalShape / 9));
 ---
 
-<div class="banner-track">
+<div class="banner-track" style={`animation-duration: ${seconds}s`}>
   {
     runs.map((run) => (
       <div class="banner-run" aria-hidden={run === 1 ? 'true' : undefined}>
