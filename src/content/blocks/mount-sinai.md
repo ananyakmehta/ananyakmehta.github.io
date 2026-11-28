@@ -26,7 +26,7 @@ primaryDescription: |
 
   The same sentence can convey entirely different meanings depending on the emotion behind it, yet there is limited consensus on which acoustic features reliably correspond to specific emotions. Reported findings vary across speakers and cultures, and high inter-speaker variability limits how well models generalize. Reliable speech emotion recognition would support emotionally aware human-computer interaction, as well as applications that detect distress, anger, or other highly expressive speech.
 
-  Although I authored this work, I am very grateful to Mount Sinai and the Schiller Lab for their support and guidance, especially Professor Daniela Schiller and Dr. Ella Podvalny.
+  Although I independently authored this work, I am very grateful to Mount Sinai and the Schiller Lab for their support and guidance, especially Professor Daniela Schiller and Dr. Ella Podvalny.
 sections:
   - heading: "Dataset + Feature Extraction"
     body: |

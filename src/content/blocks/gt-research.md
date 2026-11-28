@@ -1,7 +1,7 @@
 ---
 title: "GT Research"
 slug: "gt-research"
-affiliation: "Flow Physics & Computation Science / Jain Lab"
+affiliation: "Flow Physics & Computational Science / Jain Lab @ Georgia Tech"
 priority: 2
 dateStart: "2026-01"
 dateEnd: "2026-09"

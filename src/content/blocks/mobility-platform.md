@@ -98,8 +98,8 @@ sections:
       - src: "../../assets/blocks/mobility-platform/iso-full-assembly.jpg"
         alt: "Angled view of the fully assembled platform"
 heroImage:
-  src: "../../assets/blocks/mobility-platform/front-full-assembly.jpg"
-  alt: "Front view of the fully assembled platform"
+  src: "../../assets/blocks/mobility-platform/iso-full-assembly.jpg"
+  alt: "Angled view of the fully assembled platform"
 tools: ["Fusion 360", "Python", "MNE", "Raspberry Pi", "Arduino"]
 isOther: false
 ---
