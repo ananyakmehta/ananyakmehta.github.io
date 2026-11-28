@@ -11,7 +11,7 @@ cardSummary: "Researching integration of ML in transport equations for two-phase
 # Shows only the title, banner and a "coming soon" message until there is a writeup.
 underConstruction: true
 banner:
-  - src: "../../assets/blocks/gt-research/fragmented-droplet-round1.png"
+  - src: "../../assets/blocks/gt-research/fragmented-droplet-round1-fixed.png"
     alt: "Model predictions for a fragmented droplet beside the input and ground truth"
   - src: "../../assets/blocks/gt-research/model-comparison-round2.png"
     alt: "Predictions from four models for a deformed droplet beside the input and ground truth"
