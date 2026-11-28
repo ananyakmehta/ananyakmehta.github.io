@@ -55,7 +55,7 @@ const leadingWords = words.map((w) => `${w} `).join('');
       <p class="card-summary">{block.cardSummary}</p>
       <p class="card-meta">
         {formatShortDateRange(block.dateStart, block.dateEnd)} · {block.affiliation}
-        {block.underConstruction && <> · <em>Page coming soon</em></>}
+        {block.underConstruction && <> · <em class="soon">Page coming soon</em></>}
       </p>
       <TagPills topics={block.topicTags} max={3} />
     </div>
@@ -149,6 +149,10 @@ const leadingWords = words.map((w) => `${w} `).join('');
     color: var(--page-text-dim);
     font-size: 0.78rem;
     line-height: 1.5;
+  }
+
+  .soon {
+    color: var(--link);
   }
 
   .project-card:hover,
