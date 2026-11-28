@@ -42,7 +42,8 @@ const links = [
     <CuttingMat />
   </div>
 
-  {/* The photo sits centered between the top of the screen and the top of the name. */}
+  {/* The photo sits centered between the top of the screen and the top of the name, spanning
+      the name's width. */}
   <div class="portrait-zone">
     <div class="portrait">
       <p>Photo coming soon<Bulldozer /></p>
@@ -125,6 +126,9 @@ const links = [
        leftover width beyond 600px, plus its side padding), so it scales with the
        window. */
     --bar-width: calc((max(0px, 44vw - 600px) + clamp(1.5rem, 5vw, 4rem)) / 6);
+    /* The name's type size; the photo's width follows it. Sized to keep the name on one
+       line beside the rocket. */
+    --name-size: clamp(2rem, 2.9vw, 2.75rem);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -158,13 +162,16 @@ const links = [
     flex: none;
     display: flex;
     align-items: center;
-    justify-content: center;
+    align-self: center;
+    /* The same column as the text below, so the photo lines up with the name. */
+    width: min(100% - 2.5rem, 28rem);
     height: 26vh;
     height: 26dvh;
   }
 
   .portrait {
-    width: min(100% - 3rem, 34rem);
+    /* "Ananya Mehta" in the display face is 6.81 times its type size. */
+    width: calc(var(--name-size) * 6.81);
     /* A fifth of the column's height, less a margin. */
     height: calc(20vh - 1.5rem);
     height: calc(20dvh - 1.5rem);
@@ -220,8 +227,7 @@ const links = [
 
   h1 {
     margin: 0;
-    /* Sized to keep the name on one line beside the rocket. */
-    font-size: clamp(2rem, 2.9vw, 2.75rem);
+    font-size: var(--name-size);
     font-weight: 700;
     line-height: 1.1;
     color: var(--hero-accent);
@@ -300,6 +306,7 @@ const links = [
   @media (max-width: 900px) {
     .hero {
       --bar-width: 0.25rem;
+      --name-size: clamp(1.7rem, 7.5vw, 2.75rem);
     }
 
     /* Stacked, the column has no fixed height to take a fifth of. */
@@ -314,10 +321,6 @@ const links = [
     .hero-inner {
       gap: 2rem;
       padding: 0 0 3rem;
-    }
-
-    h1 {
-      font-size: clamp(1.7rem, 7.5vw, 2.75rem);
     }
   }
 </style>
