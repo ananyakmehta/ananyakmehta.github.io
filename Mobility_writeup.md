@@ -44,7 +44,7 @@ The stops showed that the motor did not have enough torque for the size of the d
 
 The original single-stage helical planetary gearbox had a 40:1 reduction and lost a large amount of energy to friction. It was replaced with a stacked spur planetary gearbox at 25:1. Before this change, adjusting the code improved speed by only about 10%, and the motor current was already above the recommended level.
 
-For testing, the platform was also controlled over Bluetooth from a phone app built with MIT App Inventor, using an HC-06 module. Sudden changes of direction broke the end pieces, so the Arduino code was changed to decelerate in five steps before switching direction and then accelerate again.
+For testing, the platform was also controlled over Bluetooth using an HC-06 module. Sudden changes of direction broke the end pieces, so the Arduino code was changed to decelerate in five steps before switching direction and then accelerate again.
 
 \*\*nerd numbers dropdown for section 2 ends here\*\*
 

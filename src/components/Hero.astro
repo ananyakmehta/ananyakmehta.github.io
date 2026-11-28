@@ -22,12 +22,17 @@ const usedTopics = Object.keys(TOPIC_TAG_LABELS).filter((t) => used.has(t));
 
 const email = 'ananya.k.mehta@gmail.com';
 
-// A link without an `href` shows its icon but goes nowhere yet.
+// Google exports the résumé document as a PDF on request, so the download is always its
+// current version. It relies on the document staying shared with anyone who has the link.
+const resumePdf =
+  'https://docs.google.com/document/d/19upJpJhQSY3goX60qEdy8oxhs4lB4--yy4DfnA0hTuY/export?format=pdf';
+
+// A `download` link saves a file, so it stays in this tab.
 const links = [
   { label: 'GitHub', href: 'https://github.com/ananyakmehta' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ananyakmehta' },
   { label: 'Email', href: `mailto:${email}` },
-  { label: 'Résumé' },
+  { label: 'Résumé', href: resumePdf, download: true },
 ];
 ---
 
@@ -75,13 +80,12 @@ const links = [
       {
         links.map((l) => (
           <a
-            class:list={['icon-link', { inactive: !l.href }]}
+            class="icon-link"
             href={l.href}
-            target={l.href?.startsWith('http') ? '_blank' : undefined}
-            rel={l.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
-            aria-label={l.href ? l.label : `${l.label} (coming soon)`}
-            title={l.href ? l.label : `${l.label} (coming soon)`}
-            role={l.href ? undefined : 'img'}
+            target={l.href.startsWith('http') && !l.download ? '_blank' : undefined}
+            rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            aria-label={l.download ? `${l.label} (PDF download)` : l.label}
+            title={l.download ? `${l.label} (PDF download)` : l.label}
           >
             {l.label === 'GitHub' && (
               <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -261,7 +265,7 @@ const links = [
     transition: color 150ms ease, transform 150ms ease;
   }
 
-  .icon-link:not(.inactive):hover,
+  .icon-link:hover,
   .icon-link:focus-visible {
     color: var(--hero-accent-hover);
     transform: translateY(-2px);
