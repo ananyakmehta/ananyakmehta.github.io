@@ -6,7 +6,7 @@ priority: 3
 dateStart: "2025-08"
 dateEnd: "2026-03"
 typeTags: ["research", "independent"]
-topicTags: ["biomechanics", "ml"]
+topicTags: ["biomechanics", "simulation", "ml"]
 cardSummary: "Small-scale study on whether joint motion alone can show gait-injury risk without force plate data"
 links:
   - label: "Repo"
@@ -65,9 +65,18 @@ sections:
     image:
       src: "../../assets/blocks/torque-ml/confusion-matrix.png"
       alt: "Confusion matrix for the four severity classes from a single run on 160 validation samples"
+banner:
+  - src: "../../assets/blocks/torque-ml/severity-pca.png"
+    alt: "PCA of inverse dynamics outputs from an early 80-sample dataset, with the four severity classes overlapping"
+  - src: "../../assets/blocks/torque-ml/ik-example.png"
+    alt: "OpenSim musculoskeletal model in a walking pose"
+  - src: "../../assets/blocks/torque-ml/shuffle-confusion-matrix.png"
+    alt: "Confusion matrix from the label shuffle test, with predictions scattered across severity classes"
+  - src: "../../assets/blocks/torque-ml/inverse-dynamics-code.png"
+    alt: "Python function that runs OpenSim inverse dynamics with a chosen ground reaction force file"
 heroImage:
-  src: "../../assets/blocks/torque-ml/hero.svg"
-  alt: "Placeholder hero image for the gait ML project"
+  src: "../../assets/blocks/torque-ml/card-skeleton.png"
+  alt: "OpenSim musculoskeletal model in a walking pose"
 images:
   - src: "../../assets/blocks/torque-ml/1.svg"
     alt: "Placeholder image for the gait ML project"
