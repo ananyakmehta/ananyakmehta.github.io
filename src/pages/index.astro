@@ -4,7 +4,7 @@
 // list scrolls on the right. Stacks into one column on narrow screens.
 //
 // The "Other" section sits at the bottom of the project list rather than on its own
-// `/other` page (left open by DD_v2 §2.1/§9). Until it has entries it says more is coming.
+// `/other` page (left open by DD_v2 §2.1/§9). It only appears once a block has `isOther`.
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
@@ -89,14 +89,14 @@ const otherBlocks = allBlocks
           {mainBlocks.map((block) => <ProjectCard block={block} />)}
         </div>
 
-        <div class="section-divider other" role="separator">
-          <span class="label">Other</span>
-          <span class="line" />
-        </div>
-        {otherBlocks.length > 0 ? (
-          otherBlocks.map((block) => <ProjectCard block={block} />)
-        ) : (
-          <p class="more-soon">More coming soon…</p>
+        {otherBlocks.length > 0 && (
+          <>
+            <div class="section-divider other" role="separator">
+              <span class="label">Other</span>
+              <span class="line" />
+            </div>
+            {otherBlocks.map((block) => <ProjectCard block={block} />)}
+          </>
         )}
       </div>
     </main>
@@ -168,13 +168,13 @@ const otherBlocks = allBlocks
   }
 
   .citation a {
-    color: var(--link);
+    color: var(--light-blue);
     text-underline-offset: 2px;
   }
 
   .citation a:hover,
   .citation a:focus-visible {
-    color: var(--link-hover);
+    color: var(--light-blue-hover);
   }
 
   .see-project {
@@ -230,14 +230,6 @@ const otherBlocks = allBlocks
     padding-top: 1.5rem;
   }
 
-  .more-soon {
-    margin: 0;
-    padding: 0 1.25rem;
-    color: var(--page-text-dim);
-    font-size: 0.82rem;
-    font-style: italic;
-  }
-
   .section-divider .line {
     flex: 1;
     height: 1px;
@@ -266,6 +258,11 @@ const otherBlocks = allBlocks
 
     .split-right {
       padding-top: 2.5rem;
+    }
+
+    /* On a narrow screen the wrapped row is too tall to keep on screen. */
+    .filters {
+      position: static;
     }
   }
 </style>
