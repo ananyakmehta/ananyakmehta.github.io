@@ -15,7 +15,7 @@ links:
 note: "NOTE: There might be some discrepancies in this project that are still being resolved, email ananya.k.mehta@gmail.com for questions."
 headerLinks:
   - label: "All code can be found here"
-    url: "https://github.com/ananyakmehta/MLforKneeInstability"
+    url: "https://github.com/ananyakmehta/GaitInjuryML"
   - label: "The full project notebook can be found here"
     url: "https://docs.google.com/document/d/1YoAQugiUd8sRVcvxO3cbhCyYpxY1gMb8A0GtmLoq_g8/edit?usp=sharing"
 primaryDescription: |

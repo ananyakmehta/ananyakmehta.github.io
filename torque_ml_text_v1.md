@@ -2,7 +2,7 @@
 
 HEADER LINKS
 
-All code can be found here: https://github.com/ananyakmehta/MLforKneeInstability
+All code can be found here: https://github.com/ananyakmehta/GaitInjuryML
 
 The full project notebook can be found here: https://docs.google.com/document/d/1YoAQugiUd8sRVcvxO3cbhCyYpxY1gMb8A0GtmLoq_g8/edit?usp=sharing
 
