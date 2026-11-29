@@ -32,6 +32,10 @@
   --info-border: rgba(240, 145, 63, 0.5);
   --info-fill: rgba(240, 145, 63, 0.26);
 
+  /* The citation's address and "Page coming soon". */
+  --light-blue: #8fb3e8;
+  --light-blue-hover: #bed4f5;
+
   --rule: rgba(232, 236, 242, 0.12);
 
   /* Panel behind a hovered or filtered-to project card (ProjectCard.astro): darker than
