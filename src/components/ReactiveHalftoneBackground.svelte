@@ -49,7 +49,7 @@
   const TRAIL_LIFETIME = 500; // ms — "lingers for half a second"
   const TRAIL_SAMPLE_INTERVAL = 30; // ms between recorded trail points; dense enough for a smooth, unbroken trail
   const REVEAL_THRESHOLD = 0.15; // activation level before a dot's color starts shifting toward rainbow at all
-  const RAINBOW_COLORS = ['#1f3b63', '#3f6aa8', '#8fb3e8', '#bed4f5', '#f0913f']; // the site's blues and orange
+  const RAINBOW_COLORS = ['#1f3b63', '#3f6aa8', '#8fb3e8', '#bed4f5', '#d9ed92']; // the site's blues and green
 
   // Text-avoidance: per direct feedback, the grown/colored grid was landing right
   // behind readable text and making it harder to read. Rather than a z-index trick

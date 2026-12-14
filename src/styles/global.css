@@ -20,17 +20,17 @@
 
   --brand: #1f3b63; /* name, side stripe, cutting-mat grid */
   /* The orange, deepened so links and icons stay readable on the light panel. */
-  --hero-link: #b25010;
-  --hero-link-hover: #8a3d0a;
+  --hero-link: #5a7016;
+  --hero-link-hover: #425210;
 
-  --link: #f0913f; /* links on the dark background */
-  --link-hover: #f8b57c;
+  --link: #d9ed92; /* links on the dark background */
+  --link-hover: #ecf6c4;
 
-  --info: #f0913f; /* tags and technical asides */
-  --info-hover: #f8b57c;
-  --info-text: #eed3bd; /* paler, for whole paragraphs */
-  --info-border: rgba(240, 145, 63, 0.5);
-  --info-fill: rgba(240, 145, 63, 0.26);
+  --info: #d9ed92; /* tags and technical asides */
+  --info-hover: #ecf6c4;
+  --info-text: #eaf3c4; /* paler, for whole paragraphs */
+  --info-border: rgba(217, 237, 146, 0.5);
+  --info-fill: rgba(217, 237, 146, 0.26);
 
   /* The citation's address and "Page coming soon". */
   --light-blue: #8fb3e8;

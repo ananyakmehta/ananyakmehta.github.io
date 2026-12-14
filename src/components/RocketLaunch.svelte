@@ -61,7 +61,7 @@
 
   // Parachute canopies: where each one's base is centered, and its stripes (the middle
   // gore and the two either side of it).
-  const ORANGE = '#f0913f';
+  const ORANGE = '#5a7016';
   const WHITE = '#ffffff';
   const CHUTES = [
     { x: 29, y: 38, outer: ORANGE, middle: WHITE },
@@ -93,15 +93,15 @@
     >
       <svg viewBox="0 3 60 106" aria-hidden="true">
         <g class="flame">
-          <path d="M22 104 Q30 140 38 104 Z" fill="#f0913f" />
-          <path d="M26 104 Q30 126 34 104 Z" fill="#ffd3a8" />
+          <path d="M22 104 Q30 140 38 104 Z" fill="#d9ed92" />
+          <path d="M26 104 Q30 126 34 104 Z" fill="#f3f9d4" />
         </g>
         <!-- fins -->
         <path d="M19 74 L5 102 L5 108 L19 100 Z" fill="#1f3b63" />
         <path d="M41 74 L55 102 L55 108 L41 100 Z" fill="#1f3b63" />
         <!-- booster -->
         <path d="M19 44 H41 V100 H19 Z" fill="#ffffff" />
-        <path d="M19 52 H41 V58 H19 Z" fill="#f0913f" />
+        <path d="M19 52 H41 V58 H19 Z" fill="#d9ed92" />
         <path d="M23 100 H37 L39 106 H21 Z" fill="#121c2b" />
         <!-- capsule: the part that comes back -->
         <path d="M19 44 Q19 14 30 4 Q41 14 41 44 Z" fill="#2f5a96" />
