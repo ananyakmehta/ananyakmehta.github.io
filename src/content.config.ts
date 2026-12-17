@@ -67,6 +67,11 @@ const detailSectionSchema = z.object({
   // More technical pictures that appear under the first while this section's nerd
   // numbers are open. One shows full width; several show smaller, two to a row.
   nerdImages: z.array(imageSchema).optional(),
+  // "banner" is for wide, short pictures: the heading, then the picture(s) in a strip
+  // about 225px tall across the full width, then the technical details toggle, then
+  // full-width text. Opening the toggle shrinks the main picture into the strip beside
+  // the nerd images. Default "side" is the usual picture-beside-text row.
+  layout: z.enum(['side', 'banner']).optional(),
 });
 
 // Work from the same position that sits outside the main writeup, shown below it after a
@@ -74,6 +79,9 @@ const detailSectionSchema = z.object({
 const otherWorkSchema = z.object({
   heading: z.string(),
   body: z.string(),
+  // "banner": this row's pictures go in a short strip above full-width text; the
+  // technical details stay below the text.
+  layout: z.enum(['side', 'banner']).optional(),
   link: linkSchema.optional(), // on its own line after `body`
   afterLink: z.string().optional(),
   nerdNumbers: z.string().optional(),
@@ -85,6 +93,7 @@ const otherWorkSchema = z.object({
     .array(
       z.object({
         body: z.string(),
+        layout: z.enum(['side', 'banner']).optional(),
         nerdNumbers: z.string().optional(),
         images: z.array(imageSchema).optional(),
         nerdImages: z.array(imageSchema).optional(),

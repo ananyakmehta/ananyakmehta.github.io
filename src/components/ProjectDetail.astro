@@ -89,6 +89,19 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
   // Only reachable through the nerd numbers toggle, so it needs nerd numbers to exist.
   extraImages: s.nerdNumbers ? (s.nerdImages ?? []) : [],
   side: SECTION_SIDES[i % SECTION_SIDES.length],
+  isBanner: s.layout === 'banner',
+  // Banner layout: one strip of wide pictures; the first is the section's own, the rest
+  // appear beside it when the technical details are open.
+  strip: s.layout === 'banner' && s.image
+    ? [
+        { ...s.image, asset: getBlockAsset(block.slug, s.image.src), extra: false },
+        ...(s.nerdNumbers ? s.nerdImages ?? [] : []).map((x: { src: string; alt: string }) => ({
+          ...x,
+          asset: getBlockAsset(block.slug, x.src),
+          extra: true,
+        })),
+      ]
+    : [],
 }));
 ---
 
@@ -156,7 +169,31 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
 
     <div class="sections">
       {
-        SECTIONS.map((s) => (
+        SECTIONS.map((s) => s.isBanner ? (
+          <div class="detail-section banner-layout" data-reveal>
+            <h2>{s.heading}</h2>
+            <div class="banner-strip">
+              {s.strip.map((p: any) => (
+                <a
+                  class:list={['banner-item', { 'banner-extra': p.extra }]}
+                  style={`--ar: ${p.asset.width / p.asset.height}`}
+                  href={p.asset.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open full size"
+                >
+                  <Image src={p.asset} alt={p.alt} width={1400} />
+                </a>
+              ))}
+            </div>
+            {s.nerdNumbers && <NerdNumbers client:load paragraphs={splitParagraphs(s.nerdNumbers)} />}
+            <div class="banner-text">
+              {splitParagraphs(s.body).map((p: string) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          </div>
+        ) : (
           <div class:list={['detail-section', `side-${s.side}`, { 'has-extra': s.extraImages.length > 0 }]} data-reveal>
             <div class="detail-section-image">
               {s.image ? (
@@ -458,6 +495,89 @@ const SECTIONS = sectionContent.map((s: any, i: number) => ({
   @media (prefers-reduced-motion: reduce) {
     .extra-image {
       transition: none;
+    }
+  }
+
+  /* Banner layout: for wide, short pictures. Heading, a strip of pictures about 225px
+     tall, the technical details toggle, then full-width text. Each picture's flex-basis
+     is its natural width at 225px tall, and they shrink in proportion, so they always
+     share one height. Extras are collapsed until the toggle opens, which makes the
+     main picture shrink to make room beside them. */
+  .detail-section.banner-layout {
+    display: block;
+  }
+
+  .banner-layout h2 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+  }
+
+  .banner-strip {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .banner-item {
+    flex: 0 1 calc(var(--ar) * 225px);
+    min-width: 0;
+    overflow: hidden;
+    transition: flex-basis 350ms ease, opacity 350ms ease, margin 350ms ease;
+  }
+
+  .banner-item :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  .banner-item.banner-extra {
+    flex-basis: 0;
+    flex-shrink: 1;
+    opacity: 0;
+    margin-left: -1rem;
+    visibility: hidden;
+  }
+
+  :global(.banner-layout:has(.toggle[aria-expanded='true']) .banner-extra) {
+    flex-basis: calc(var(--ar) * 225px);
+    opacity: 1;
+    margin-left: 0;
+    visibility: visible;
+  }
+
+  .banner-layout :global(.nerd-numbers) {
+    margin-top: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .banner-text {
+    margin-top: 0.9rem;
+  }
+
+  .banner-text p {
+    margin: 0;
+    color: var(--page-text-dim);
+    line-height: 1.6;
+  }
+
+  .banner-text p + p {
+    margin-top: 0.85rem;
+  }
+
+  .detail-section.banner-layout[data-reveal]:where(:not(.is-visible)) {
+    transform: translateY(28px);
+  }
+
+  @media (max-width: 720px) {
+    .banner-strip {
+      flex-wrap: wrap;
+    }
+
+    .banner-item,
+    :global(.banner-layout:has(.toggle[aria-expanded='true']) .banner-extra) {
+      flex-basis: 100%;
     }
   }
 

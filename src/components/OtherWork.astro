@@ -8,6 +8,7 @@ import { splitParagraphs } from '../lib/text';
 
 interface Row {
   body: string;
+  layout?: 'side' | 'banner';
   nerdNumbers?: string;
   images?: { src: string; alt: string }[];
   nerdImages?: { src: string; alt: string }[];
@@ -42,9 +43,25 @@ const rows = [work, ...(work.more ?? [])].map((row, i) => ({
 <section class="other-work">
   {
     rows.map((row, i) => (
-      <div class:list={['other-row', { 'pictures-left': i % 2 === 1 }]}>
+      <div class:list={['other-row', { 'pictures-left': i % 2 === 1 && row.layout !== 'banner', 'banner-row': row.layout === 'banner' }]}>
+        {row.layout === 'banner' && row.heading && <h2 class="banner-heading">{row.heading}</h2>}
+        {row.layout === 'banner' && row.pictures.length > 0 && (
+          <div class="other-banner-strip">
+            {row.pictures.map((p) => (
+              <a
+                style={`--ar: ${p.asset.width / p.asset.height}`}
+                href={p.asset.src}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open full size"
+              >
+                <Image src={p.asset} alt={p.alt} width={1400} />
+              </a>
+            ))}
+          </div>
+        )}
         <div class="other-text">
-          {row.heading && <h2>{row.heading}</h2>}
+          {row.heading && row.layout !== 'banner' && <h2>{row.heading}</h2>}
           {splitParagraphs(row.body).map((p) => <p>{p}</p>)}
           {row.link && (
             <p class="other-link">
@@ -57,7 +74,7 @@ const rows = [work, ...(work.more ?? [])].map((row, i) => ({
           )}
         </div>
 
-        {row.pictures.length > 0 && (
+        {row.pictures.length > 0 && row.layout !== 'banner' && (
           <div class="other-images">
             {row.pictures.map((p) => (
               <a href={p.asset.src} target="_blank" rel="noopener noreferrer" title="Open full size">
@@ -102,6 +119,34 @@ const rows = [work, ...(work.more ?? [])].map((row, i) => ({
     grid-template-columns: 3fr 2fr;
     gap: 3rem;
     align-items: start;
+  }
+
+  /* Banner row: heading, a short strip of wide pictures, then full-width text. */
+  .other-row.banner-row {
+    display: block;
+  }
+
+  .banner-heading {
+    margin: 0 0 1rem;
+  }
+
+  .other-banner-strip {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .other-banner-strip a {
+    flex: 0 1 calc(var(--ar) * 225px);
+    min-width: 0;
+  }
+
+  .other-banner-strip :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
   }
 
   .other-row.pictures-left {
