@@ -17,13 +17,20 @@ export function initScrollReveal(root: ParentNode = document): void {
     return;
   }
 
+  // A section taller than four screens can never be 25% visible, so it would stay
+  // invisible forever. It also counts as visible once it fills a quarter of the screen.
+  const thresholds = Array.from({ length: 51 }, (_, i) => i / 50);
   const io = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        entry.target.classList.toggle('is-visible', entry.intersectionRatio >= 0.25);
+        const screen = entry.rootBounds?.height ?? window.innerHeight;
+        const visible =
+          entry.isIntersecting &&
+          (entry.intersectionRatio >= 0.25 || entry.intersectionRect.height >= screen * 0.25);
+        entry.target.classList.toggle('is-visible', visible);
       }
     },
-    { threshold: 0.25 }
+    { threshold: thresholds }
   );
   targets.forEach((el) => io.observe(el));
 }
