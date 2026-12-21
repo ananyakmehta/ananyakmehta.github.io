@@ -58,7 +58,7 @@ sections:
     body: |
       Both trials were evaluated the same way, with 50 independent trials, each with a random split. Combined kinematics + GRF model had a mean 97.05% held-out accuracy across 50 trials, and kinematics only had a mean 96.6% accuracy. So, no force data cost very little in classification performance. For both trials, any confusion was also exclusively between neighboring severities (so no S3s being predicted as S1).
 
-      Under 5% Gaussian noise added to the test inputs, a check for whether the model had just memorized clean-signal patterns, the combined model held at 97.1% and the kinematics-only model held at 95.35%, both comfortably above the 80% robustness threshold set going in.
+      Under 5% Gaussian noise added to the test inputs, a check for whether the model had just memorized clean-signal patterns, the accuracy was 97.1% for the combined model and 95.35% for the kinematics-only model, both comfortably above the 80% robustness threshold set going in.
 
       These results suggest joint kinematics alone carries most of the same signal that predicts torque-based severity, meaning using kinematics for severity calculations could be very plausible 🎉🎉
     image:
