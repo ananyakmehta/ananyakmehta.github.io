@@ -10,6 +10,7 @@ import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import JumpLink from '../components/JumpLink.astro';
+import FishTank from '../components/FishTank.astro';
 import { TOPIC_TAG_LABELS } from '../lib/tags';
 
 const allBlocks = await getCollection('blocks');
@@ -100,6 +101,7 @@ const otherBlocks = allBlocks
         )}
       </div>
     </main>
+    <FishTank />
   </div>
 </Layout>
 
@@ -244,6 +246,27 @@ const otherBlocks = allBlocks
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--page-text-dim);
+  }
+
+  /* The projects fade out above the rainbow grid toggle instead of scrolling under it.
+     Solid for the bottom 4.5rem (the toggle's height plus its inset), then a 3.5rem fade.
+     The extra bottom padding lets the last card scroll clear of it. */
+  @media (min-width: 901px) {
+    .split-right {
+      padding-bottom: 9rem;
+    }
+
+    .split-right::after {
+      content: '';
+      position: fixed;
+      left: 44%;
+      right: 0;
+      bottom: 0;
+      height: 8rem;
+      z-index: 3;
+      background: linear-gradient(to top, var(--page-bg) 4.5rem, transparent);
+      pointer-events: none;
+    }
   }
 
   @media (max-width: 900px) {

@@ -1,0 +1,264 @@
+---
+// A small pixel fish tank in the empty strip left of the rainbow grid toggle. It has no
+// walls: the left and right ends are masked to nothing, fish fade as they cross the top
+// or the sand, and each comes back in from the other side. Decorative only.
+---
+
+<canvas class="fish-tank" aria-hidden="true"></canvas>
+
+<style>
+  .fish-tank {
+    display: none;
+  }
+
+  @media (min-width: 901px) {
+    .fish-tank {
+      display: block;
+      position: fixed;
+      bottom: 0;
+      height: 72px;
+      z-index: 4;
+      pointer-events: none;
+      image-rendering: pixelated;
+      mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+    }
+  }
+</style>
+
+<script>
+  const PX = 2; // screen pixels per art pixel
+  const H = 36; // tank height in art pixels
+  const GAP = 14; // screen pixels kept clear of the toggle
+
+  // Facing right. o body, w stripe, k outline and fin tips, e eye.
+  const SPRITES = [
+    [
+      '.......kkkk........',
+      '......koowwk.......',
+      '.....kooowwkkkk....',
+      'kk..kooowwoooowwk..',
+      'kok.koowwwoooowwok.',
+      'kooookoowwooowwoeok',
+      'kooookoowwooowwoook',
+      'kok.koowwwoooowwok.',
+      'kk..kooowwoooowwk..',
+      '.....kooowwkkkk....',
+      '......koowwk.......',
+      '.......kkkk........',
+    ],
+    [
+      '......kkk.......',
+      '.....koowk......',
+      'kk..koowwkkkk...',
+      'kok.kowwooowwok.',
+      'koookowwooowweok',
+      'kok.kowwooowwok.',
+      'kk..koowwkkkk...',
+      '.....koowk......',
+      '......kkk.......',
+    ],
+    [
+      '....kkk......',
+      'k...kowkk....',
+      'kk.koowwoowk.',
+      'koooowwoowwek',
+      'kk.koowwoowk.',
+      'k...kowkk....',
+      '....kkk......',
+    ],
+  ];
+  const ORANGES = ['#c9773f', '#b9653a', '#d08c55', '#a85a38', '#c7825c'];
+  const CORALS = [
+    '#b0647a', '#8a6fa8', '#5f9a94', '#c08a5a', '#a9545a', '#7f9a68',
+    '#c97b8e', '#b9a15a', '#6f86b8', '#a86a9a', '#4f8a6e', '#c56f5c', '#9b8fc4', '#6aa6b8',
+  ];
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.fish-tank')!;
+  const ctx = canvas.getContext('2d')!;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const rand = (min: number, max: number) => min + Math.random() * (max - min);
+  const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+
+  type Fish = {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    sprite: string[];
+    color: string;
+    phase: number;
+    age: number;
+  };
+
+  let width = 0;
+  let fish: Fish[] = [];
+  const scenery = document.createElement('canvas');
+  const sand: number[] = []; // height of the sand's surface in each column
+
+  function newFish(x = rand(0, width)): Fish {
+    const sprite = pick(SPRITES);
+    return {
+      x,
+      y: rand(1, H - 9 - sprite.length),
+      vx: rand(5, 11) * (Math.random() < 0.5 ? -1 : 1), // art pixels per second
+      vy: rand(-1.2, 1.2),
+      sprite,
+      color: pick(ORANGES),
+      phase: rand(0, 6.3),
+      age: 0,
+    };
+  }
+
+  // Sand and coral don't move, so they are drawn once per size.
+  function buildScenery() {
+    scenery.width = width;
+    scenery.height = H;
+    const g = scenery.getContext('2d')!;
+    const dot = (x: number, y: number, color: string, w = 1, h = 1) => {
+      g.fillStyle = color;
+      g.fillRect(Math.round(x), Math.round(y), w, h);
+    };
+
+    sand.length = 0;
+    for (let x = 0; x < width; x++) {
+      sand[x] = Math.round(4.5 + 1.8 * Math.sin(x / 17) + 1.1 * Math.sin(x / 7 + 2));
+    }
+
+    // Each grows upward from (x, base).
+    const shapes = [
+      // Branching
+      (x: number, base: number, c: string) => {
+        const h = Math.round(rand(11, 19));
+        dot(x, base - h, c, 2, h);
+        for (const [side, at] of [[-1, 0.35], [1, 0.55], [-1, 0.72]]) {
+          const y = base - Math.round(h * at);
+          const reach = Math.round(rand(3, 5));
+          dot(side < 0 ? x - reach : x + 2, y, c, reach, 2);
+          const tip = side < 0 ? x - reach : x + reach;
+          dot(tip, y - Math.round(rand(3, 6)), c, 2, 6);
+        }
+      },
+      // Tubes
+      (x: number, base: number, c: string) => {
+        for (let i = 0; i < 3; i++) {
+          const h = Math.round(rand(5, 13));
+          dot(x + i * 4, base - h, c, 3, h);
+          dot(x + i * 4 + 1, base - h, '#0c1420');
+        }
+      },
+      // Mound
+      (x: number, base: number, c: string) => {
+        const r = Math.round(rand(4, 6));
+        for (let dy = 0; dy < r; dy++) {
+          const half = Math.round(Math.sqrt(r * r - dy * dy));
+          dot(x - half, base - dy - 1, c, half * 2);
+        }
+        for (let i = 0; i < r; i++) dot(x + rand(-r + 2, r - 2), base - rand(1, r - 1), '#0c142066');
+      },
+      // Fan
+      (x: number, base: number, c: string) => {
+        const h = Math.round(rand(8, 13));
+        dot(x, base - 3, c, 1, 3);
+        for (let a = -2; a <= 2; a++) {
+          for (let i = 2; i < h - Math.abs(a); i++) dot(x + (a * i) / 3, base - 1 - i, c);
+        }
+      },
+    ];
+
+    for (let x = rand(8, 20); x < width - 8; x += rand(9.5, 20.5)) {
+      const at = Math.round(x);
+      pick(shapes)(at, H - sand[at] + 2, pick(CORALS));
+    }
+
+    for (let x = 0; x < width; x++) {
+      const top = H - sand[x];
+      dot(x, top, '#cbb58a'); // lit crest
+      dot(x, top + 1, '#a8936c', 1, 2);
+      dot(x, top + 3, '#80705a', 1, H);
+      if (Math.random() < 0.18) dot(x, top + rand(1, 4), Math.random() < 0.5 ? '#d9c7a0' : '#6d604e');
+    }
+  }
+
+  function drawFish(f: Fish, time: number) {
+    const w = f.sprite[1].length;
+    const h = f.sprite.length;
+    const y = Math.round(f.y + Math.sin(time * 1.6 + f.phase));
+    // Fades in when new, and out as it leaves through the top or into the sand.
+    const top = (y + h) / h;
+    const bottom = (H - 2 - y) / h;
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.age, top, bottom));
+    const tail = Math.floor(time * 5 + f.phase) % 2; // the tail tip flicks a pixel
+    f.sprite.forEach((row, dy) => {
+      for (let dx = 0; dx < row.length; dx++) {
+        const code = row[dx];
+        if (code === '.') continue;
+        ctx.fillStyle = code === 'o' ? f.color : code === 'w' ? '#dcd6c8' : code === 'e' ? '#05080d' : '#3a2620';
+        const col = f.vx > 0 ? dx : w - 1 - dx;
+        const flick = dx < 2 && dy < h / 2 ? tail : 0;
+        ctx.fillRect(Math.round(f.x) + col, y + dy + flick, 1, 1);
+      }
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function step(f: Fish, dt: number): Fish {
+    f.x += f.vx * dt;
+    f.y += f.vy * dt;
+    f.age += dt;
+    const w = f.sprite[1].length;
+    const h = f.sprite.length;
+    const floor = H - 4;
+    if (f.x > width || f.x < -w) {
+      // Sometimes a different fish comes in instead.
+      const next = Math.random() < 0.35 ? { ...newFish(), vx: f.vx, y: f.y } : f;
+      next.x = f.vx > 0 ? -next.sprite[1].length : width;
+      return next;
+    }
+    if (f.y < -h) f.y = floor;
+    else if (f.y > floor) f.y = -h;
+    return f;
+  }
+
+  function draw(time: number) {
+    ctx.clearRect(0, 0, width, H);
+    ctx.drawImage(scenery, 0, 0);
+    fish.forEach((f) => drawFish(f, time));
+  }
+
+  let last = 0;
+  function frame(now: number) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (width > 0 && !still.matches) {
+      fish = fish.map((f) => step(f, dt));
+      draw(now / 1000);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // Spans from the left of the project column to just short of the toggle.
+  function fit() {
+    const column = document.querySelector<HTMLElement>('.split-right');
+    const toggle = document.querySelector<HTMLElement>('.grid-toggle');
+    if (!column || !toggle) return;
+    const left = column.getBoundingClientRect().left;
+    const next = Math.max(0, Math.floor((toggle.getBoundingClientRect().left - GAP - left) / PX));
+    canvas.style.left = `${left}px`;
+    canvas.style.width = `${next * PX}px`;
+    if (next === width || next === 0) return;
+    width = next;
+    canvas.width = width;
+    canvas.height = H;
+    buildScenery();
+    const count = Math.max(3, Math.min(6, Math.round(width / 60)));
+    fish = Array.from({ length: count }, () => ({ ...newFish(), age: 1 }));
+    draw(0);
+  }
+
+  const watcher = new ResizeObserver(fit);
+  watcher.observe(document.documentElement);
+  watcher.observe(document.querySelector('.grid-toggle')!);
+  window.addEventListener('resize', fit);
+  fit();
+  requestAnimationFrame(frame);
+</script>
