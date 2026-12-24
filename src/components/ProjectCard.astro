@@ -31,10 +31,6 @@ interface Props {
 const { block } = Astro.props;
 const heroAsset = getBlockAsset(block.slug, block.heroImage.src);
 const href = withBase(`projects/${block.slug}/`);
-// The last word is split off so it can be kept on the same line as the arrow.
-const words = block.title.split(' ');
-const lastWord = words.pop();
-const leadingWords = words.map((w) => `${w} `).join('');
 ---
 
 {/* The wrapper owns the scroll-reveal and the card owns the hover dimming, so the two
@@ -49,7 +45,7 @@ const leadingWords = words.map((w) => `${w} `).join('');
     <div class="card-body">
       <h3 class="card-title">
         <a href={href}>
-          {leadingWords}<span class="title-end">{lastWord} <span class="arrow" aria-hidden="true">↗</span></span>
+          {block.title}
         </a>
       </h3>
       <p class="card-summary">{block.cardSummary}</p>
@@ -128,15 +124,6 @@ const leadingWords = words.map((w) => `${w} `).join('');
     border-radius: 10px;
   }
 
-  .title-end {
-    white-space: nowrap;
-  }
-
-  .arrow {
-    display: inline-block;
-    transition: transform 200ms ease;
-  }
-
   .card-summary {
     margin: 0 0 0.7rem;
     color: var(--page-text-dim);
@@ -167,12 +154,6 @@ const leadingWords = words.map((w) => `${w} `).join('');
   .project-card:focus-within .card-title a,
   .project-card:global(.is-matched) .card-title a {
     color: var(--card-hover-title);
-  }
-
-  .project-card:hover .arrow,
-  .project-card:focus-within .arrow,
-  .project-card:global(.is-matched) .arrow {
-    transform: translate(3px, -3px);
   }
 
   @media (hover: hover) and (min-width: 901px) {
@@ -210,8 +191,7 @@ const leadingWords = words.map((w) => `${w} `).join('');
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .card-reveal[data-reveal],
-    .arrow {
+    .card-reveal[data-reveal] {
       transition: none;
     }
   }

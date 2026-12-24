@@ -121,7 +121,7 @@ const links = [
     /* A sixth of the side gap the text had before the bar existed (the column's
        leftover width beyond 600px, plus its side padding), so it scales with the
        window. */
-    --bar-width: calc((max(0px, 44vw - 600px) + clamp(1.5rem, 5vw, 4rem)) / 6);
+    --bar-width: calc((max(0px, 30vw - 600px) + clamp(1.5rem, 5vw, 4rem)) / 6);
     /* The name's type size; the photo's width follows it. */
     --name-size: clamp(2rem, 2.9vw, 2.75rem);
     position: relative;
@@ -131,7 +131,7 @@ const links = [
     padding-block: 2.5rem;
     /* With the bar's width padded off, the banner and the centered content sit between
        the bar's inner edge and the right half. */
-    padding-left: var(--bar-width);
+    padding-left: calc(var(--bar-width) + 1.25rem);
     background: var(--hero-bg);
     color: var(--hero-text);
   }
@@ -185,8 +185,8 @@ const links = [
   .intro {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
+    justify-content: flex-start;
+    gap: clamp(1.75rem, 2.4vw, 2.75rem);
   }
 
   /* Takes no height of its own, so the name stays at the top of the column's text; the
@@ -195,13 +195,13 @@ const links = [
     position: relative;
     flex: none;
     align-self: flex-end;
-    width: 7.5rem;
+    width: 2.75rem;
     height: 0;
   }
 
   .rocket-anchor {
     position: absolute;
-    right: 0;
+    left: -2.4rem;
     bottom: 0;
   }
 
@@ -265,10 +265,44 @@ const links = [
     display: block;
   }
 
+  /* The left column is narrow on smaller desktop windows: tighten the heading row so the
+     name and tagline each stay on one line beside the rocket. */
+  @media (min-width: 901px) and (max-width: 1700px) {
+    .hero {
+      --name-size: min(2.55vw, 2.75rem);
+    }
+
+    /* The rocket stands level with the tagline; the capsule still comes down higher, beside
+       the name, where its parachutes are clear of the longer tagline. */
+    .rocket-anchor {
+      --landing-raise: 2.25rem;
+    }
+
+    .tagline {
+      font-size: clamp(0.9rem, 1.65vw, 1.25rem);
+    }
+  }
+
+  /* The smallest two-column windows need the room back to keep the name on one line. */
+  @media (min-width: 901px) and (max-width: 1200px) {
+    .hero-inner {
+      width: min(100% - 1.5rem, 28rem);
+    }
+
+    .intro {
+      gap: 1rem;
+    }
+
+    .tagline {
+      white-space: nowrap;
+    }
+  }
+
   @media (max-width: 900px) {
     .hero {
       --bar-width: 0.25rem;
       --name-size: clamp(1.7rem, 7.5vw, 2.75rem);
+      padding-left: var(--bar-width);
     }
 
     /* Stacked, the column has no fixed height to take a fifth of. */

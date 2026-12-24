@@ -218,7 +218,7 @@
     position: absolute;
     left: 0.25rem;
     right: 0.25rem;
-    bottom: 1.1rem;
+    bottom: calc(1.1rem + var(--landing-raise, 0rem));
     pointer-events: none;
     animation: descend var(--descent) cubic-bezier(0.25, 0.6, 0.45, 1) backwards;
   }
@@ -233,7 +233,7 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--landing-raise, 0rem);
     color: var(--hero-link);
     font-size: 0.8rem;
     text-decoration: underline;
