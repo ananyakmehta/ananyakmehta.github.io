@@ -50,8 +50,7 @@ const href = withBase(`projects/${block.slug}/`);
       </h3>
       <p class="card-summary">{block.cardSummary}</p>
       <p class="card-meta">
-        {formatShortDateRange(block.dateStart, block.dateEnd)} · {block.affiliation}
-        {block.underConstruction && <> · <em class="soon">Page coming soon</em></>}
+        {formatShortDateRange(block.dateStart, block.dateEnd)}<span class="sep">{'  |  '}</span>{block.affiliation}{block.underConstruction && <><span class="sep">{'  |  '}</span><em class="soon">Page coming soon</em></>}
       </p>
       <TagPills topics={block.topicTags} max={3} />
     </div>
@@ -122,6 +121,11 @@ const href = withBase(`projects/${block.slug}/`);
     position: absolute;
     inset: 0;
     border-radius: 10px;
+  }
+
+  /* Keeps both spaces on each side of the pipe. */
+  .sep {
+    white-space: pre-wrap;
   }
 
   .card-summary {

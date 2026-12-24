@@ -20,6 +20,23 @@
   // How far above its pad the rocket has to travel to be off the screen.
   let lift = $state(600);
 
+  // Narrow windows leave little space between the landing spot and the column's edge.
+  // The parachutes shrink to fit, and "launch again!" shifts left; the capsule stays put.
+  let chuteScale = $state(1);
+  let againShift = $state(0);
+  let againSmall = $state(false);
+
+  function fitLanding() {
+    const box = pad.getBoundingClientRect();
+    const edge = pad.closest('.hero')?.getBoundingClientRect().right ?? window.innerWidth;
+    const room = edge - (box.left + box.width / 2) - 3;
+    // Half the widths of the parachutes and of the "launch again!" text, in pixels.
+    chuteScale = Math.min(1, room / 54);
+    // The text also gets smaller there, so that shifting it doesn't run into the name.
+    againSmall = room < 41;
+    againShift = againSmall ? Math.min(0, room - 36) : 0;
+  }
+
   let pad;
   let rocketButton = $state();
   let timers = [];
@@ -32,6 +49,7 @@
 
   function launch() {
     if (phase !== 'ready') return;
+    fitLanding();
     // With reduced motion requested, go straight to the landed capsule.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       phase = 'landing';
@@ -81,6 +99,8 @@
   ];
 </script>
 
+<svelte:window onresize={fitLanding} />
+
 <div class="pad" bind:this={pad} style={`--lift: ${lift}px`}>
   {#if phase === 'ready' || phase === 'shaking' || phase === 'launching'}
     <button
@@ -114,6 +134,8 @@
     <div class="descent" style={`--descent: ${DESCENT}ms`} aria-hidden="true">
       <div class="swing">
         <svg viewBox="0 0 120 90">
+          <!-- Lines and canopies scale about the top of the capsule. -->
+          <g transform={`translate(60 66) scale(${chuteScale}) translate(-60 -66)`}>
           <!-- lines -->
           <path
             d="M3 38 L55 66 M29 38 L57 65 M92 38 L63 65 M117 38 L65 66 M34 28 L58 64 M86 28 L62 64 M55 38 L58 65 M65 38 L62 65"
@@ -128,6 +150,7 @@
               <path d="M-8.7 0 C-11 -20 -5 -26 0 -26.2 C5 -26 11 -20 8.7 0 Q0 -6 -8.7 0 Z" fill={middle} />
             </g>
           {/each}
+          </g>
           <!-- capsule -->
           <path d="M48 87 Q48 69 60 61 Q72 69 72 87 Z" fill="#2f5a96" />
           <circle cx="60" cy="76" r="4.2" fill="#bed4f5" />
@@ -138,7 +161,9 @@
   {/if}
 
   {#if again}
-    <button type="button" class="again" onclick={reset}>launch again!</button>
+    <button type="button" class="again" class:small={againSmall} style={`translate: ${againShift}px`} onclick={reset}>
+      launch again!
+    </button>
   {/if}
 
   <svg class="smoke" class:on={smoke} viewBox="0 46 120 104" aria-hidden="true">
@@ -239,6 +264,10 @@
     text-decoration: underline;
     text-underline-offset: 2px;
     animation: appear 500ms ease backwards;
+  }
+
+  .again.small {
+    font-size: 0.7rem;
   }
 
   .again:hover,
