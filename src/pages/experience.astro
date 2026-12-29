@@ -33,19 +33,19 @@ const gait = project('torque-ml');
 const mobility = project('mobility-platform');
 const lai = project('lai');
 
-// Each group is one school of fish, in its own colour.
+// Each group of pills has its own colour.
 const SKILLS = [
   { name: 'CAD', color: '#ffc4de', items: ['SolidWorks', 'Fusion 360', 'Onshape'] },
   {
     name: 'Programming languages',
     color: '#ffe3a3',
-    items: ['Python', 'C', 'C++', 'Java', 'JavaScript', 'TypeScript', 'HTML', 'CSS', 'Shell', 'FeatureScript', 'Arduino'],
+    items: ['Python', 'C', 'C++', 'Java', 'JavaScript', 'Shell', 'Perl', 'HTML', 'CSS'],
   },
   { name: 'Simulation', color: '#bdebc8', items: ['SimScale', 'OpenSim'] },
   {
     name: 'Other software and libraries',
     color: '#dccbf8',
-    items: ['ParaView', 'LibTorch', 'neuraloperator', 'MPI', 'MNE-Python', 'pyannote.audio', 'SpeechBrain', 'Parselmouth'],
+    items: ['ParaView', 'LibTorch', 'neuraloperator', 'MPI', 'MNE-Python', 'SpeechBrain', 'Parselmouth'],
   },
 ];
 const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
@@ -222,7 +222,7 @@ const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
         <dl class="skills">
           {
             SKILLS.map(({ name, color, items }) => (
-              <div style={`--school: ${color}`}>
+              <div style={`--pill: ${color}`}>
                 <dt>{name}</dt>
                 <dd>
                   <ul>
@@ -298,59 +298,13 @@ const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
   .skills { scroll-margin-top: 6rem; }
   .group.skills-title { margin-top: 3rem; }
 
-  /* No box: the skills swim on the open water, a pill per fish. */
+  /* No box: the pills sit straight on the page. */
   .skills { margin: 0; }
-  .skills > div { display: grid; grid-template-columns: 15rem 1fr; gap: 1rem; align-items: start; padding: 0.7rem 0; }
-  .skills dt { font-weight: 700; padding-top: 0.45rem; }
+  .skills > div { display: grid; grid-template-columns: 15rem 1fr; gap: 1rem; align-items: baseline; padding: 0.45rem 0; }
+  .skills dt { font-weight: 700; }
   .skills dd { margin: 0; }
-  .skills ul { display: flex; flex-wrap: wrap; gap: 0.85rem 1.7rem; margin: 0; padding: 0 0 0 0.8rem; list-style: none; }
-
-  .skills li {
-    position: relative;
-    border-radius: 999px;
-    background: var(--school);
-    padding: 0.4rem 1.5rem 0.4rem 0.9rem;
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: #10233f;
-  }
-
-  /* Every other fish swims a little lower. */
-  .skills li:nth-child(even) { top: 0.3rem; }
-
-  /* The tail, the same shape as the site's other fish. */
-  .skills li::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    right: calc(100% - 5px);
-    width: 19px;
-    height: 25px;
-    translate: 0 -50%;
-    transform-origin: right center;
-    background: var(--school);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 6 16 20' preserveAspectRatio='none'%3E%3Cpath d='M18 16C13 13 9 7 2 6c3 6 3 14 0 20 7-1 11-7 16-10Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  }
-
-  /* The eye. */
-  .skills li::after {
-    content: '';
-    position: absolute;
-    top: calc(50% - 5px);
-    right: 0.6rem;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #10233f;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .skills li:hover::before { animation: flick 0.45s ease-in-out 2; }
-  }
-
-  @keyframes flick {
-    50% { scale: 0.7 1.1; }
-  }
+  .skills ul { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+  .skills li { border-radius: 999px; background: var(--pill); padding: 0.2rem 0.8rem; font-size: 0.84rem; color: #10233f; }
 
   @media (prefers-reduced-motion: no-preference) {
     :global(html) { scroll-behavior: smooth; }
@@ -410,8 +364,7 @@ const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
   }
 
   @media (max-width: 800px) {
-    .skills > div { grid-template-columns: 1fr; gap: 0.5rem; }
-    .skills dt { padding-top: 0; }
+    .skills > div { grid-template-columns: 1fr; gap: 0.35rem; }
     .board :global(.tile),
     .board.small :global(.third),
     .stack { grid-column: 1 / -1; }
