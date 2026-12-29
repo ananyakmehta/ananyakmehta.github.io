@@ -30,8 +30,9 @@ const tabs = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <link rel="icon" href={withBase('favicon.ico')} sizes="48x48" />
-    <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+    <!-- Change the ?v= tag if the icon changes: browsers remember icons by their address. -->
+    <link rel="icon" href={`${withBase('favicon.ico')}?v=fish`} sizes="48x48" />
+    <link rel="icon" href={`${withBase('favicon.svg')}?v=fish`} type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:url" content={pageUrl} />
