@@ -14,8 +14,8 @@ export const FIELDS: Record<Field, string> = {
 // What is being worked on now, shown wherever a current project appears. `updated` is the
 // day the line was last changed; the page shows how long ago that was.
 export const NOW = {
-  aello: { text: 'a boundary-layer method', updated: '2026-12-28' },
-  car: { text: 'chassis-to-aero mounting concepts', updated: '2026-12-28' },
+  aello: { text: 'wind tunnel validation', updated: '2026-12-28' },
+  car: { text: 'a rough first model of the whole car', updated: '2026-12-28' },
 };
 
 // The status list on each current card, shown in this order: in progress, then next, then
@@ -23,14 +23,20 @@ export const NOW = {
 export type State = 'now' | 'next' | 'done';
 export const STATUS: Record<'aello' | 'car', [State, string][]> = {
   aello: [
-    ['now', 'Boundary-layer method'],
-    ['next', 'Comparison with experiment'],
+    ['now', 'Validation against wind tunnel data'],
+    ['next', 'Trust levels on every result'],
+    ['done', 'Boundary-layer method for transition, separation and profile drag'],
     ['done', 'Sweeps, comparisons, figures and result files'],
     ['done', 'Panel method for one or several elements, in free air or over a moving ground'],
   ],
   car: [
-    ['now', 'Chassis-to-aero mounting concepts'],
-    ['now', 'Aerodynamic sensitivity studies with CFD and simplified physics models'],
+    ['now', 'Sidepods, engine cover and tail of the rough model'],
+    ['next', 'Design passes!'],
+    ['done', 'Nose, chassis and cockpit'],
+    ['done', 'Rear wing'],
+    ['done', 'Floor, diffuser and floor edge parts'],
+    ['done', 'Front wing reworked to fit its legal volume'],
+    ['done', 'Wheels and tires'],
     ['done', 'Floorboard modeled with a table of design variables'],
   ],
 };
@@ -203,6 +209,6 @@ export const ENTRIES: Entry[] = [
     start: '2026-12',
     href: DESIGN_LOGS.aello,
     summary: 
-      'aello is a local, Python based aerodynamic simulator I am creating, soon to be open-source. It is mostly 2D, able to process slices of geometry and return forces, pressures, flow fields, and comparisons. It solves potential flow with a panel method, for one or several elements, in free air or over moving ground. Right now, its biggest limitation is lack of viscosity, meaning it cannot show stall, separation or profile drag. A boundary-layer method is currently in progress. Click “See more” to check out the running build blog!',
+      'aello is a local, Python based aerodynamic simulator I am creating, soon to be open-source. It is mostly 2D, able to process slices of geometry and return forces, pressures, flow fields, and comparisons. It solves potential flow with a panel method, for one or several elements, in free air or over moving ground. A boundary-layer method now predicts transition, separation and profile drag. Lift still comes from the inviscid solution. Click “See more” to check out the running build blog!',
   },
 ];

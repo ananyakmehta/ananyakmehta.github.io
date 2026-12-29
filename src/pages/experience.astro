@@ -271,7 +271,7 @@ const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
   /* The last depth runs on under the contact line. */
   :global(footer) { background: #94b7e3; --dim: #10233f; }
 
-  /* "skills" sits over the right-hand card, level with the group's name. */
+  /* "skills" is flush right, level with the group's name on the left. */
   .group-row {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
@@ -283,9 +283,9 @@ const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
 
   .to-skills {
     grid-column: 7 / -1;
-    justify-self: center;
+    justify-self: end;
     margin-bottom: 1rem;
-    font-size: 0.82rem;
+    font-size: 1.025rem;
     color: var(--dim);
     text-decoration: none;
   }
