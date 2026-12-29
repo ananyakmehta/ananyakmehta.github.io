@@ -14,30 +14,29 @@ export const FIELDS: Record<Field, string> = {
 // What is being worked on now, shown wherever a current project appears. `updated` is the
 // day the line was last changed; the page shows how long ago that was.
 export const NOW = {
-  aello: { text: 'wind tunnel validation', updated: '2026-12-28' },
+  aello: { text: 'error prediction', updated: '2026-12-29' },
   car: { text: 'a rough first model of the whole car', updated: '2026-12-28' },
 };
 
 // The status list on each current card, shown in this order: in progress, then next, then
-// finished work with the newest first.
+// finished work with the newest first. Keep only the five newest finished lines.
 export type State = 'now' | 'next' | 'done';
 export const STATUS: Record<'aello' | 'car', [State, string][]> = {
   aello: [
-    ['now', 'Validation against wind tunnel data'],
-    ['next', 'Evaluate trust levels on results'],
+    ['now', 'Exploring neural network integration for error prediction'],
+    ['done', 'Validation against wind tunnel data'],
     ['done', 'Boundary-layer method for transition, separation and profile drag'],
     ['done', 'Sweeps, comparisons, figures and result files'],
     ['done', 'Panel method for one or several elements, in free air or over a moving ground'],
   ],
   car: [
-    ['now', 'Sidepods, engine cover and tail of the rough model'],
+    ['now', 'Reg checks on rough pass'],
     ['next', 'Design passes!'],
+    ['done', 'Sidepods, engine cover and tail of the rough model'],
     ['done', 'Nose, chassis and cockpit'],
     ['done', 'Rear wing'],
     ['done', 'Floor, diffuser and floor edge parts'],
     ['done', 'Front wing reworked to fit its legal volume'],
-    ['done', 'Wheels and tires'],
-    ['done', 'Floorboard modeled with a table of design variables'],
   ],
 };
 

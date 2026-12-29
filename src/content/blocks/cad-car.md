@@ -9,7 +9,7 @@ cardSummary: "An independent, long term project to design various parts of an F1
 # Shows only the title, banner and a "coming soon" message until there is a writeup.
 underConstruction: true
 banner:
-  - src: "../../assets/blocks/cad-car/full-car.png"
+  - src: "../../assets/blocks/cad-car/full-car-iso.png"
     alt: "CAD model of the single seater with its construction planes"
   - src: "../../assets/blocks/cad-car/floorboard-in-car.png"
     alt: "Floorboard element highlighted in the car's CAD model"
@@ -20,7 +20,7 @@ banner:
   - src: "../../assets/blocks/cad-car/whiteboard-sketch.jpg"
     alt: "Whiteboard sketch of floorboard geometry and its constraints"
 heroImage:
-  src: "../../assets/blocks/cad-car/full-car.png"
+  src: "../../assets/blocks/cad-car/full-car-iso.png"
   alt: "CAD model of the single seater with its construction planes"
 isOther: false
 ---
