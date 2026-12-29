@@ -1,0 +1,73 @@
+---
+// A section's picture: an optimized image, or a silent looping clip when the filename
+// is a video.
+import { Image } from 'astro:assets';
+import { getBlockAsset, getBlockVideo, isVideo } from '../lib/blockAssets';
+
+interface Props {
+  slug: string;
+  src: string;
+  alt: string;
+}
+
+const { slug, src, alt } = Astro.props;
+const video = isVideo(src) ? getBlockVideo(slug, src) : null;
+---
+
+{
+  video ? (
+    <video
+      class="loop-video"
+      src={video.url}
+      poster={video.poster?.src}
+      width={video.poster?.width}
+      height={video.poster?.height}
+      aria-label={alt}
+      title="Click to pause or play"
+      tabindex="0"
+      muted
+      loop
+      playsinline
+      preload="none"
+    />
+  ) : (
+    <Image src={getBlockAsset(slug, src)} alt={alt} width={1400} />
+  )
+}
+
+<script>
+  // Clips play only while on screen, and a click (or Enter / Space) pauses them. With
+  // reduced motion requested they wait for the visitor, using the browser's controls.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLVideoElement>('video.loop-video').forEach((video) => {
+    if (reduced) {
+      video.controls = true;
+      return;
+    }
+
+    let paused = false;
+    let onScreen = false;
+    // play() rejects if the browser blocks autoplay; the still stays up in that case.
+    const sync = () => {
+      if (onScreen && !paused) video.play().catch(() => {});
+      else video.pause();
+    };
+    const toggle = () => {
+      paused = !video.paused;
+      sync();
+    };
+
+    video.addEventListener('click', toggle);
+    video.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      toggle();
+    });
+
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    }).observe(video);
+  });
+</script>

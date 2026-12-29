@@ -1,0 +1,207 @@
+---
+// The LAI sort running in miniature, with made-up students and trips: once the window has
+// closed, the lottery takes students in a shuffled order and gives each one the highest
+// trip on their list that still has a seat. Students are fish in the tank's four colors.
+---
+
+<div class="fill lottery">
+  <canvas role="img" aria-label="A lottery seating students on trips one at a time, by their ranked choices"></canvas>
+</div>
+
+<style>
+  .lottery { background: #e3f0fd; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+
+<script>
+  // One fish from the site's tank, facing right: a student.
+  const SPRITE = [
+    '......kkk.......',
+    '.....koowk......',
+    'kk..koowwkkkk...',
+    'kok.kowwooowwok.',
+    'koookowwooowweok',
+    'kok.kowwooowwok.',
+    'kk..koowwkkkk...',
+    '.....koowk......',
+    '......kkk.......',
+  ];
+  const INK = '#10233f';
+  // Four colors of fish, so that each student can be followed to a seat.
+  const FISH = ['#f074b0', '#58bd74', '#55a8f0', '#a77cf0'].map((o) => ({ k: INK, o, w: '#ffffff', e: '#05080d' }));
+
+  const TRIPS = 'ABCDE';
+  const SEATS = [4, 6, 4, 6, 4];
+  const DEMAND = [5, 2, 4, 1.5, 1]; // uneven, so that first choices fill up
+  const STUDENTS = 22;
+  const TURN = 0.75; // seconds for each student
+  const REST = 2.5; // seconds on the finished sort
+
+  interface Turn {
+    choices: number[];
+    got: number; // trip, or -1 when all four choices are full
+    seat: number;
+  }
+
+  function sortOnce(): Turn[] {
+    const taken = SEATS.map(() => 0);
+    return Array.from({ length: STUDENTS }, () => {
+      const left = [0, 1, 2, 3, 4];
+      const choices = Array.from({ length: 4 }, () => {
+        let r = Math.random() * left.reduce((sum, t) => sum + DEMAND[t], 0);
+        const i = left.findIndex((t) => (r -= DEMAND[t]) <= 0);
+        return left.splice(Math.max(0, i), 1)[0];
+      });
+      const got = choices.find((t) => taken[t] < SEATS[t]) ?? -1;
+      return { choices, got, seat: got < 0 ? -1 : taken[got]++ };
+    });
+  }
+
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('.lottery').forEach((root) => {
+    const canvas = root.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    let W = 0;
+    let H = 0;
+    let turns = sortOnce();
+    let clock = 0;
+
+    const fish = (x: number, y: number, size: number, colors: Record<string, string>) => {
+      SPRITE.forEach((row, j) => {
+        for (let i = 0; i < row.length; i++) {
+          if (row[i] === '.') continue;
+          ctx.fillStyle = colors[row[i]];
+          ctx.fillRect(x + i * size, y + j * size, size + 0.4, size + 0.4);
+        }
+      });
+    };
+
+    // Where trip t's tank is, and where its seat n is inside it.
+    const tank = (t: number) => {
+      const gap = 7;
+      const width = (W - 20 - gap * 4) / 5;
+      const row = Math.max(12, Math.min(24, H * 0.1));
+      const size = Math.min(1.5, (width - 8) / 34, (row - 2) / 9);
+      return { x: 10 + t * (width + gap), width, row, size, bottom: H - 24, height: Math.ceil(SEATS[t] / 2) * row + 6 };
+    };
+    const seatAt = (t: number, n: number) => {
+      const k = tank(t);
+      const x = k.x + k.width / 2 + (n % 2 ? 1 : -1) * k.width * 0.22 - 8 * k.size;
+      return { x, y: k.bottom - 3 - (Math.floor(n / 2) + 1) * k.row + 1, size: k.size };
+    };
+
+    function draw() {
+      if (!W) return;
+      const i = still ? STUDENTS : Math.min(STUDENTS, Math.floor(clock / TURN));
+      const p = still ? 0 : clock / TURN - i; // how far into this student's turn
+      const current = turns[i];
+      const taken = SEATS.map(() => 0);
+      for (const t of turns.slice(0, i)) if (t.got >= 0) taken[t.got]++;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.font = '10px -apple-system, sans-serif';
+
+      for (let t = 0; t < 5; t++) {
+        const k = tank(t);
+        ctx.strokeStyle = 'rgba(16, 35, 63, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(k.x, k.bottom - k.height);
+        ctx.lineTo(k.x, k.bottom);
+        ctx.lineTo(k.x + k.width, k.bottom);
+        ctx.lineTo(k.x + k.width, k.bottom - k.height);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(16, 35, 63, 0.18)';
+        for (let n = taken[t]; n < SEATS[t]; n++) {
+          const s = seatAt(t, n);
+          ctx.fillRect(s.x + 8 * s.size - 1.5, s.y + 4.5 * s.size - 1.5, 3, 3);
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        const full = taken[t] === SEATS[t];
+        ctx.fillText(`trip ${TRIPS[t]}${full ? ': full' : ''}`, k.x + k.width / 2, H - 10);
+      }
+      turns.slice(0, i).forEach((t, n) => {
+        if (t.got < 0) return;
+        const s = seatAt(t.got, t.seat);
+        fish(s.x, s.y, s.size, FISH[n % 4]);
+      });
+
+      const top = Math.max(16, (H - 24 - tank(1).height) / 2 - 8);
+      const front = W * 0.34;
+      // Those still to be sorted queue behind the front fish and fade out to the left.
+      for (let q = Math.min(STUDENTS - 1 - i, 4); q >= 1; q--) {
+        ctx.globalAlpha = 1 - q * 0.21;
+        fish(front - q * 27 + Math.min(1, p * 2) * (p > 0.5 ? 27 * (p - 0.5) * 2 : 0), top, 1.5, FISH[(i + q) % 4]);
+      }
+      ctx.globalAlpha = 1;
+      if (!current) return;
+
+      // Their ranked list: full trips are struck out, the one they get is filled in.
+      const read = Math.min(1, p / 0.4);
+      const chip = Math.min(27, (W - front - 42) / 4 - 4);
+      current.choices.forEach((t, rank) => {
+        const x = front + 32 + rank * (chip + 4);
+        const tried = read * 4 > rank;
+        const mine = tried && t === current.got;
+        const full = tried && taken[t] === SEATS[t] && !mine;
+        ctx.globalAlpha = full ? 0.45 : 1;
+        ctx.fillStyle = mine ? INK : 'transparent';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(x, top - 3, chip, 20, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = mine ? '#ffffff' : INK;
+        ctx.textAlign = 'center';
+        ctx.fillText(`${rank + 1} ${TRIPS[t]}`, x + chip / 2, top + 10);
+        if (full) {
+          ctx.beginPath();
+          ctx.moveTo(x + 3, top + 14);
+          ctx.lineTo(x + chip - 3, top);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      });
+
+      // Then they swim down to their seat, or off to the side if all four were full.
+      const go = Math.max(0, (p - 0.45) / 0.55);
+      const eased = go * go * (3 - 2 * go);
+      const to = current.got >= 0 ? seatAt(current.got, current.seat) : { x: W + 20, y: top, size: 1.5 };
+      fish(front + (to.x - front) * eased, top + (to.y - top) * eased, 1.5 + (to.size - 1.5) * eased, FISH[i % 4]);
+    }
+
+    let visible = false;
+    let last: number | undefined;
+    const tick = (t: number) => {
+      if (!visible) return;
+      clock += Math.min(0.05, (t - (last ?? t)) / 1000);
+      last = t;
+      if (clock > STUDENTS * TURN + REST) {
+        clock = 0;
+        turns = sortOnce();
+      }
+      draw();
+      requestAnimationFrame(tick);
+    };
+
+    new ResizeObserver(() => {
+      const dpr = window.devicePixelRatio || 1;
+      W = root.clientWidth;
+      H = root.clientHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }).observe(root);
+
+    new IntersectionObserver(([entry]) => {
+      const was = visible;
+      visible = entry.isIntersecting && !still;
+      last = undefined;
+      if (visible && !was) requestAnimationFrame(tick);
+    }).observe(root);
+  });
+</script>

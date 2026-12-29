@@ -1,0 +1,713 @@
+---
+// Detail page redesign, direct instruction (not doc-governed) — referenced against
+// https://www.davisryan.tech/pocket-rocket for the heading treatment: a full-bleed,
+// darkened hero image with the title overlaid on top, rather than a plain image
+// followed by a separate heading. Below that: 4 alternating image/text sections
+// stacked vertically (image-right/text-left, then image-left/text-right, repeating) —
+// vertical rows here rather than the reference's own arrangement, per direct
+// instruction. Same slide-in reveal as the index page's project cards (shared via
+// src/lib/scrollReveal.ts), with each section's slide direction matching which side
+// its own image is on.
+//
+// SCOPE NOTE: this replaces the old images-array grid and the old
+// versions/currentWork/impact/links block-specific conditional content (§6 in
+// DD_v2/v2.1) — those don't have an obvious place in the new 4-section pattern, and
+// the sections here are uniform placeholder content across every project rather than
+// per-block-varied, matching "put 4 placeholder sections" rather than trying to
+// shoehorn the old per-project fields into the new layout. That real per-project data
+// (versions, currentWork, impact, links beyond the meta area) still exists in the
+// schema/content files — it's just not rendered on this page this pass. primaryDescription
+// is kept as a short intro blurb between the meta row and the sections, since it still
+// fits naturally and there was no reason to discard working content.
+import { Image } from 'astro:assets';
+import NerdNumbers from './NerdNumbers.svelte';
+import SectionMedia from './SectionMedia.astro';
+import OtherWork from './OtherWork.astro';
+import HeroBanner from './HeroBanner.astro';
+import { getBlockAsset } from '../lib/blockAssets';
+import { withBase } from '../lib/url';
+import { splitParagraphs, slugify } from '../lib/text';
+import { formatDateRange } from '../lib/dates';
+import section1 from '../assets/sections/1.svg';
+import section2 from '../assets/sections/2.svg';
+import section3 from '../assets/sections/3.svg';
+import section4 from '../assets/sections/4.svg';
+
+interface Props {
+  block: any;
+}
+
+const { block } = Astro.props;
+
+const heroAsset = getBlockAsset(block.slug, block.heroImage.src);
+const gallery = (block.gallery ?? []).map((i: { src: string; alt: string }) => ({
+  alt: i.alt,
+  asset: getBlockAsset(block.slug, i.src),
+}));
+const boardAsset = block.projectBoard ? getBlockAsset(block.slug, block.projectBoard.src) : null;
+const dateRange = formatDateRange(block.dateStart, block.dateEnd);
+// Split around email addresses (the capture group keeps them, at the odd indexes).
+const noteParts: string[] = block.note?.split(/([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/) ?? [];
+
+// Placeholder content — used only for projects that don't have real `sections` in
+// their frontmatter yet (see detailSectionSchema in src/content.config.ts), same 4
+// sections for every such project, alternating image side starting with
+// image-right/text-left per the original direct instruction.
+const PLACEHOLDER_SECTIONS = [
+  {
+    heading: '[Placeholder] Section One',
+    body: '[Placeholder copy] Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua — standing in for the real section copy.',
+  },
+  {
+    heading: '[Placeholder] Section Two',
+    body: '[Placeholder copy] Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat — standing in for the real section copy.',
+  },
+  {
+    heading: '[Placeholder] Section Three',
+    body: '[Placeholder copy] Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur — standing in for the real section copy.',
+  },
+  {
+    heading: '[Placeholder] Section Four',
+    body: '[Placeholder copy] Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum — standing in for the real section copy.',
+  },
+];
+
+// Decorative side images/alternation are independent of whether the text is real or
+// placeholder — no real per-section images exist yet (see the .md source this content
+// came from, which specifies text only), so real-content sections reuse the same
+// generic placeholder art in the same alternating pattern rather than going without.
+const SECTION_IMAGES = [section1, section2, section3, section4];
+const SECTION_SIDES = ['right', 'left', 'right', 'left'];
+
+const sectionContent = block.sections?.length > 0 ? block.sections : PLACEHOLDER_SECTIONS;
+const SECTIONS = sectionContent.map((s: any, i: number) => ({
+  ...s,
+  // `image` and each of `nerdImages` may name a still or a looping video.
+  image: s.image ?? null,
+  placeholder: SECTION_IMAGES[i % SECTION_IMAGES.length],
+  // Only reachable through the nerd numbers toggle, so it needs nerd numbers to exist.
+  extraImages: s.nerdNumbers ? (s.nerdImages ?? []) : [],
+  side: SECTION_SIDES[i % SECTION_SIDES.length],
+  isBanner: s.layout === 'banner',
+  // Banner layout: one strip of wide pictures; the first is the section's own, the rest
+  // appear beside it when the technical details are open.
+  strip: s.layout === 'banner' && s.image
+    ? [
+        { ...s.image, asset: getBlockAsset(block.slug, s.image.src), extra: false },
+        ...(s.nerdNumbers ? s.nerdImages ?? [] : []).map((x: { src: string; alt: string }) => ({
+          ...x,
+          asset: getBlockAsset(block.slug, x.src),
+          extra: true,
+        })),
+      ]
+    : [],
+}));
+---
+
+<article class="project-detail">
+  <div class:list={['detail-hero', { 'has-banner scroll-banner-area': block.banner }]}>
+    <a class="top-back-link" href={withBase('experience/')}>← Experience + Projects</a>
+    {block.banner ? (
+      <HeroBanner
+        images={block.banner.map((i: { src: string; alt: string }) => ({
+          asset: getBlockAsset(block.slug, i.src),
+          alt: i.alt,
+        }))}
+      />
+    ) : (
+      <Image src={heroAsset} alt={block.heroImage.alt} width={1800} height={900} class="detail-hero-image" />
+    )}
+  </div>
+
+  <h1 class="detail-title">{block.title}</h1>
+
+  {block.underConstruction ? (
+  <div class="detail-body">
+    <p class="under-construction">
+      This page is under construction… coming soon!<br />
+      Email me at <a href="mailto:ananya.k.mehta@gmail.com">ananya.k.mehta@gmail.com</a> for questions
+    </p>
+  </div>
+  ) : (
+  <div class="detail-body">
+    <p class="date-range">{dateRange}</p>
+    <p class="affiliation">{block.affiliation}</p>
+
+    {
+      block.headerLinks && (
+        <div class="header-links">
+          {block.headerLinks.map((l: { label: string; url: string }) => (
+            <p>
+              {l.label}: <a href={l.url} target="_blank" rel="noopener noreferrer">{l.url}</a>
+            </p>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      splitParagraphs(block.primaryDescription ?? '').map((p: string) => (
+        <p class="description">{p}</p>
+      ))
+    }
+
+    {
+      block.note && (
+        <p class="project-note">
+          {noteParts.map((part, i) => (i % 2 ? <a href={`mailto:${part}`}>{part}</a> : part))}
+        </p>
+      )
+    }
+
+    <div class="sections">
+      {
+        SECTIONS.map((s) => s.isBanner ? (
+          <div class="detail-section banner-layout" data-reveal>
+            <h2 id={slugify(s.heading)} style="scroll-margin-top:5rem">{s.heading}</h2>
+            <div class="banner-strip">
+              {s.strip.map((p: any) => (
+                <a
+                  class:list={['banner-item', { 'banner-extra': p.extra }]}
+                  style={`--ar: ${p.asset.width / p.asset.height}`}
+                  href={p.asset.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open full size"
+                >
+                  <Image src={p.asset} alt={p.alt} width={1400} />
+                </a>
+              ))}
+            </div>
+            {s.nerdNumbers && <NerdNumbers client:load paragraphs={splitParagraphs(s.nerdNumbers)} />}
+            <div class="banner-text">
+              {splitParagraphs(s.body).map((p: string) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div class:list={['detail-section', `side-${s.side}`, { 'has-extra': s.extraImages.length > 0 }]} data-reveal>
+            <div class="detail-section-image">
+              {s.image ? (
+                <SectionMedia slug={block.slug} src={s.image.src} alt={s.image.alt} />
+              ) : (
+                <Image src={s.placeholder} alt="" width={1400} />
+              )}
+              {s.extraImages.length > 0 && (
+                <div class="extra-image">
+                  <div class:list={['extra-image-inner', { several: s.extraImages.length > 1 }]}>
+                    {s.extraImages.map((extra: { src: string; alt: string }) => (
+                      <SectionMedia slug={block.slug} src={extra.src} alt={extra.alt} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <div class="detail-section-text">
+              <h2 id={slugify(s.heading)} style="scroll-margin-top:5rem">{s.heading}</h2>
+              {splitParagraphs(s.body).map((p: string) => (
+                <p>{p}</p>
+              ))}
+              {s.nerdNumbers && (
+                <NerdNumbers client:load paragraphs={splitParagraphs(s.nerdNumbers)} />
+              )}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    {
+      gallery.length > 0 && (
+        <div class="gallery">
+          {gallery.map((g) => (
+            /* Widths in proportion to each picture's shape give them all one height. */
+            <a
+              href={g.asset.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open full size"
+              style={`flex-grow: ${g.asset.width / g.asset.height}`}
+            >
+              <Image src={g.asset} alt={g.alt} width={1000} />
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      (block.tools?.length ?? 0) > 0 && (
+        <p class="tools-row">
+          <span class="tools-label">Tools:</span> {block.tools.join(' · ')}
+        </p>
+      )
+    }
+
+    {block.otherWork && <OtherWork slug={block.slug} work={block.otherWork} />}
+
+    {
+      boardAsset && (
+        <a class="project-board" href={boardAsset.src} target="_blank" rel="noopener noreferrer" title="Open full size">
+          <Image src={boardAsset} alt={block.projectBoard.alt} width={2500} />
+        </a>
+      )
+    }
+
+    <a class="back-link" href={withBase('experience/')}>
+      ← Back to projects
+    </a>
+  </div>
+  )}
+</article>
+
+<style>
+  .project-detail {
+    padding-bottom: 4rem;
+    /* Single source of truth for the content column's width/inset, shared by
+       .detail-body below AND .detail-hero-overlay-inner (the full-bleed hero title,
+       which otherwise has no relationship to .detail-body's own width) — direct
+       instruction that the "Torque ML Project" heading line up with the intro
+       text's own left edge. Using the exact same max-width + auto-margin +
+       padding-left recipe in both places, off one shared pair of values, is what
+       keeps them aligned at every viewport width automatically rather than only at
+       whatever width they happened to be measured against.
+       max-width was 1000px, padding-h was 1.5rem — per direct instruction to cut
+       the side margins roughly in half and let content use more of the screen. */
+    --detail-max-width: 1300px;
+    --detail-pad-h: 0.75rem;
+  }
+
+  /* Full-bleed — the detail page's
+     content body below is still constrained (see .detail-body), but the heading image
+     goes edge-to-edge for the same reason the reference page's hero does. */
+  .detail-hero {
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: 40vh;
+    min-height: 280px;
+    max-height: 460px;
+    overflow: hidden;
+  }
+
+  .detail-hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .detail-title {
+    max-width: var(--detail-max-width);
+    margin: 0 auto;
+    padding: 1.75rem var(--detail-pad-h) 0;
+    color: var(--page-text);
+    font-size: 2.6rem;
+    line-height: 1.15;
+  }
+
+  /* The only navigation at the top of a project page: a chip over the picture, in line
+     with the content column. */
+  .top-back-link {
+    position: absolute;
+    z-index: 1;
+    top: 1rem;
+    left: calc(max(0px, (100% - var(--detail-max-width)) / 2) + var(--detail-pad-h));
+    border-radius: 10px;
+    background: #f1f7fd;
+    padding: 0.35rem 0.85rem;
+    color: #0b1b3a;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .top-back-link:hover {
+    color: var(--link);
+  }
+
+  .detail-body {
+    max-width: var(--detail-max-width);
+    margin: 0 auto;
+    padding: 0.9rem var(--detail-pad-h) 0;
+    /* Slide-in scroll-reveal sections (see src/lib/scrollReveal.ts, and .sections
+       below) sit translateX()'d up to 36px off their resting position until they
+       scroll into view — meant to be just off-screen, not an actual
+       horizontally-scrollable page. Narrowing this page's own side margins above
+       left less slack for that, producing a real if transient horizontal
+       scrollbar at medium viewport widths whenever an off-screen section was
+       still in its pre-reveal state. Scoped to .detail-body specifically, not
+       .project-detail or body/html: .detail-hero (a sibling of this element, not
+       a descendant) relies on overflowing ITS OWN container via negative margins
+       for its full-bleed edge-to-edge effect, which overflow-x:hidden anywhere
+       above it in the tree would clip — and overflow-x:hidden on any ancestor of
+       a position:sticky element (e.g. the home page's left column, which
+       body/html are ancestors of) disables that element's stickiness. Confirmed both the hard way. */
+    overflow-x: hidden;
+  }
+
+  .affiliation {
+    margin: 0.3rem 0 0;
+    color: var(--page-text-dim);
+    font-size: 0.9rem;
+  }
+
+  .date-range {
+    margin: 0;
+    color: var(--page-text-dim);
+    font-size: 0.9rem;
+  }
+
+  .header-links {
+    /* The bottom margin leaves a clear space before the description starts. */
+    margin: 1rem 0 2rem;
+    line-height: 1.6;
+    /* Long URLs wrap instead of running off narrow screens. */
+    overflow-wrap: anywhere;
+  }
+
+  .header-links p {
+    margin: 0.35rem 0 0;
+  }
+
+  .header-links a {
+    color: var(--link);
+  }
+
+  .header-links a:hover {
+    color: var(--link-hover);
+  }
+
+  .description {
+    color: var(--page-text);
+    line-height: 1.6;
+    /* primaryDescription can now be multiple paragraphs (see splitParagraphs()),
+       each its own .description <p> — the first needs the full gap down from the
+       tags row above it, consecutive ones just need normal paragraph spacing. */
+    margin: 1rem 0 0;
+  }
+
+  .description + .description {
+    margin-top: 0.85rem;
+  }
+
+  .sections {
+    margin-top: 1rem;
+  }
+
+  .detail-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    margin: 5rem 0;
+  }
+
+  .detail-section.side-right .detail-section-image {
+    order: 2;
+  }
+
+  .detail-section.side-right .detail-section-text {
+    order: 1;
+  }
+
+  .detail-section-image :global(img),
+  .detail-section-image :global(video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  /* The second image: collapsed to nothing until this section's nerd numbers are open.
+     Same 1fr/0fr grid animation as NerdNumbers.svelte. */
+  .extra-image {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 350ms ease, visibility 350ms;
+  }
+
+  .extra-image-inner {
+    overflow: hidden;
+  }
+
+  .extra-image-inner :global(img),
+  .extra-image-inner :global(video) {
+    margin-top: 1rem;
+  }
+
+  .extra-image-inner.several {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1rem;
+  }
+
+  /* Equal-sized white tiles, so pictures of different shapes line up. */
+  .extra-image-inner.several :global(img),
+  .extra-image-inner.several :global(video) {
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  /* Wholly :global() because the toggle lives inside NerdNumbers.svelte, and Astro
+     leaves a nested :global() inside :has() uncompiled. */
+  :global(.detail-section:has(.toggle[aria-expanded='true']) .extra-image) {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .extra-image {
+      transition: none;
+    }
+  }
+
+  /* Banner layout: for wide, short pictures. Heading, a strip of pictures about 225px
+     tall, the technical details toggle, then full-width text. Each picture's flex-basis
+     is its natural width at 225px tall, and they shrink in proportion, so they always
+     share one height. Extras are collapsed until the toggle opens, which makes the
+     main picture shrink to make room beside them. */
+  .detail-section.banner-layout {
+    display: block;
+  }
+
+  .banner-layout h2 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+  }
+
+  .banner-strip {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .banner-item {
+    flex: 0 1 calc(var(--ar) * 225px);
+    min-width: 0;
+    overflow: hidden;
+    transition: flex-basis 350ms ease, opacity 350ms ease, margin 350ms ease;
+  }
+
+  .banner-item :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  .banner-item.banner-extra {
+    flex-basis: 0;
+    flex-shrink: 1;
+    opacity: 0;
+    margin-left: -1rem;
+    visibility: hidden;
+  }
+
+  :global(.banner-layout:has(.toggle[aria-expanded='true']) .banner-extra) {
+    flex-basis: calc(var(--ar) * 225px);
+    opacity: 1;
+    margin-left: 0;
+    visibility: visible;
+  }
+
+  .banner-layout :global(.nerd-numbers) {
+    margin-top: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .banner-text {
+    margin-top: 0.9rem;
+  }
+
+  .banner-text p {
+    margin: 0;
+    color: var(--page-text-dim);
+    line-height: 1.6;
+  }
+
+  .banner-text p + p {
+    margin-top: 0.85rem;
+  }
+
+  .detail-section.banner-layout[data-reveal]:where(:not(.is-visible)) {
+    transform: translateY(28px);
+  }
+
+  @media (max-width: 720px) {
+    .banner-strip {
+      flex-wrap: wrap;
+    }
+
+    .banner-item,
+    :global(.banner-layout:has(.toggle[aria-expanded='true']) .banner-extra) {
+      flex-basis: 100%;
+    }
+  }
+
+  .detail-section-text h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+  }
+
+  .detail-section-text p {
+    margin: 0;
+    color: var(--page-text-dim);
+    line-height: 1.6;
+  }
+
+  /* Section body can now be multiple paragraphs (see splitParagraphs()) — normal
+     paragraph spacing between them, none needed above the first (h2 already has its
+     own bottom margin). */
+  .detail-section-text p + p {
+    margin-top: 0.85rem;
+  }
+
+  /* Slide-in — direction
+     matches which side this section's own image is on, so the motion reinforces the
+     layout rather than being arbitrary. Replayable via the shared IntersectionObserver
+     in src/lib/scrollReveal.ts (toggles past a 50% visibility threshold). */
+  .detail-section[data-reveal] {
+    opacity: 0;
+    transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1), transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .detail-section.side-right[data-reveal]:where(:not(.is-visible)) {
+    transform: translateX(36px);
+  }
+
+  .detail-section.side-left[data-reveal]:where(:not(.is-visible)) {
+    transform: translateX(-36px);
+  }
+
+  .detail-section.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 720px) {
+    .detail-title {
+      font-size: 1.9rem;
+    }
+
+    .detail-section {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin: 3rem 0;
+    }
+
+    .detail-section.side-right .detail-section-image,
+    .detail-section.side-right .detail-section-text,
+    .detail-section.side-left .detail-section-image,
+    .detail-section.side-left .detail-section-text {
+      order: initial;
+    }
+
+    /* Stacked layout: images go under the text, so the second one doesn't open above
+       the toggle and push it down the screen. */
+    .detail-section.has-extra .detail-section-image {
+      order: 1;
+    }
+  }
+
+  .under-construction {
+    margin: 2rem 0 0;
+    font-size: 1.15rem;
+    line-height: 2.1;
+    text-align: center;
+  }
+
+  .under-construction a {
+    color: var(--link);
+    overflow-wrap: anywhere;
+  }
+
+  .under-construction a:hover {
+    color: var(--link-hover);
+  }
+
+  .project-note {
+    margin: 1.5rem 0 0;
+    color: var(--page-text-dim);
+    font-size: 0.9rem;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .project-note a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  .project-board {
+    display: block;
+    margin: 3rem 0 2rem;
+  }
+
+  .project-board :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  .gallery {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin: 4rem 0 0;
+  }
+
+  .gallery a {
+    flex-basis: 0;
+    min-width: 0;
+  }
+
+  .gallery :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .gallery {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .gallery a {
+      flex-basis: auto;
+    }
+  }
+
+  .tools-row {
+    margin-top: 1.5rem;
+    font-size: 0.78rem;
+    color: var(--page-text-dim);
+  }
+
+  .tools-label {
+    font-weight: 600;
+    margin-right: 0.3rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 2.5rem;
+    color: var(--page-text-dim);
+    text-decoration: none;
+    font-size: 0.88rem;
+  }
+
+  .back-link:hover {
+    color: var(--link);
+  }
+</style>
+
+<script>
+  import { initScrollReveal } from '../lib/scrollReveal';
+  initScrollReveal();
+</script>

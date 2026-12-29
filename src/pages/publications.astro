@@ -1,0 +1,122 @@
+---
+// The paper beside its description. To show the paper itself, save it as
+// public/papers/speech-emotion.pdf; until then its figures are shown in that space.
+import { existsSync } from 'node:fs';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Algae from '../components/Algae.astro';
+import { getBlockAsset } from '../lib/blockAssets';
+import { withBase } from '../lib/url';
+import { LAB_URL, PAPER_URL } from '../data/site';
+
+const sinai = (await getCollection('blocks')).find((b) => b.data.slug === 'mount-sinai')!.data;
+const hasPdf = existsSync('public/papers/speech-emotion.pdf');
+// The text is the opening of the project page, so the two never drift apart.
+const intro = sinai.primaryDescription!.trim().split(/\n\s*\n/);
+// The citation split into plain text, *italic* runs and web addresses.
+const citation = sinai.publication!.citation.split(/(\*[^*]+\*|https?:\/\/\S+)/).filter(Boolean);
+const figures = [
+  ['spectrograms.png', 'Spectrograms of one spoken word in two emotions'],
+  ['segment-length.png', 'Accuracy by segment length'],
+  ['feature-importance.png', 'Acoustic features ranked by random forest importance'],
+  ['neural-comparison.png', 'The four neural networks'],
+  ['confusion-matrix.png', 'Random forest confusion matrix'],
+].map(([file, caption]) => ({ asset: getBlockAsset('mount-sinai', file), caption }));
+---
+
+<Layout title="Publications | Ananya Mehta" current="publications" tone="sea">
+  <main class="wrap">
+    <div class="title-block">
+      <h1 class="page-title">Publications</h1>
+      <Algae />
+    </div>
+
+    <article class="publication">
+      {
+        hasPdf ? (
+          <iframe class="reader" src={withBase('papers/speech-emotion.pdf')} title="The paper" />
+        ) : (
+          <div class="reader panel" tabindex="0" aria-label="Figures from the research">
+            <p class="eyebrow">Figures from the research</p>
+            {figures.map((f) => (
+              <figure>
+                <Image src={f.asset} alt={f.caption} width={900} />
+                <figcaption>{f.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )
+      }
+
+      <div>
+        <p class="eyebrow">{'The National High School Journal of Science  |  May 2026'}</p>
+        <h2>{sinai.publication?.title}</h2>
+        {intro.map((paragraph) => <p>{paragraph}</p>)}
+        <div class="actions">
+          <a class="btn solid" href={PAPER_URL} target="_blank" rel="noopener noreferrer">Read full paper ↗</a>
+          <a class="btn" href="https://github.com/ananyakmehta/AAFSEC" target="_blank" rel="noopener noreferrer">Code ↗</a>
+          <a class="btn" href={withBase('projects/mount-sinai/')}>Project page ↗</a>
+          <a class="btn" href={LAB_URL} target="_blank" rel="noopener noreferrer">Schiller Lab ↗</a>
+        </div>
+        <p class="citation">
+          {citation.map((part) =>
+            part.startsWith('http') ? (
+              <a href={part} target="_blank" rel="noopener noreferrer">{part}</a>
+            ) : part.startsWith('*') ? (
+              <em>{part.slice(1, -1)}</em>
+            ) : (
+              part
+            )
+          )}
+        </p>
+      </div>
+    </article>
+  </main>
+</Layout>
+
+<style>
+  .publication {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+    margin-bottom: 3rem;
+  }
+
+  .reader {
+    position: sticky;
+    top: 5.5rem;
+    width: 100%;
+    height: 72vh;
+    border: 0;
+    border-radius: 18px;
+    overflow: auto;
+    background: var(--card);
+  }
+
+  figure { margin: 1rem 0 1.5rem; }
+  figure :global(img) { width: 100%; height: auto; border-radius: 10px; background: #fff; }
+  figcaption { font-size: 0.82rem; color: var(--dim); margin-top: 0.4rem; }
+
+  h2 { font-size: 1.7rem; font-weight: 300; margin: 0.5rem 0 1.1rem; }
+  p { color: var(--dim); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+
+  /* Hanging indent, as in a reference list. */
+  .citation {
+    margin-top: 1.5rem;
+    padding-left: 1.5rem;
+    text-indent: -1.5rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .citation a { color: var(--link); text-underline-offset: 2px; }
+
+  @media (max-width: 800px) {
+    .publication { grid-template-columns: 1fr; }
+    .reader { position: static; }
+  }
+</style>

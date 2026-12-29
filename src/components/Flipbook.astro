@@ -1,0 +1,23 @@
+---
+// The droplet breaking up: all 131 saved steps of the 10x-velocity run, as one looping
+// picture. With reduced motion, only the last step.
+import { getBlockAsset } from '../lib/blockAssets';
+
+const loop = getBlockAsset('gt-research', 'droplet-loop.webp');
+const still = getBlockAsset('gt-research', 'droplet-still.png');
+---
+
+<picture class="fill flipbook">
+  <source media="(prefers-reduced-motion: reduce)" srcset={still.src} />
+  <img src={loop.src} alt="A droplet in a vortex stretching into a spiral and breaking into small droplets" />
+</picture>
+
+<style>
+  .flipbook {
+    display: block;
+    background: #fff;
+    padding: 0.5rem;
+  }
+
+  img { width: 100%; height: 100%; object-fit: contain; }
+</style>

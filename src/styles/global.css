@@ -1,0 +1,72 @@
+/* Base rules and the colours the project pages use. The site's own palette and shared
+   pieces are in site.css. */
+:root {
+  --page-bg: #0e1520;
+  --page-text: #e8ecf2;
+  --page-text-dim: #98a3b3;
+
+  --hero-link: #1f5aa6;
+  --hero-link-hover: #123c75;
+
+  --link: #1f5aa6;
+  --link-hover: #123c75;
+
+  --info: #1f5aa6;
+  --info-text: #33589a;
+  --info-border: rgba(31, 90, 166, 0.45);
+  --info-fill: rgba(31, 90, 166, 0.16);
+
+  --rule: rgba(232, 236, 242, 0.12);
+
+  --font-display: 'Raleway', 'Poppins', 'Helvetica Neue', sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--page-bg);
+  color: var(--page-text);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

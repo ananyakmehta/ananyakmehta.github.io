@@ -1,0 +1,51 @@
+---
+// A project's technical fields as outlined tags (see src/lib/tags.ts). With `max`, only
+// the first few show, plus whichever one the home page's filter has selected (`is-active`,
+// set by the script in pages/index.astro).
+import { TOPIC_TAG_LABELS } from '../lib/tags';
+
+interface Props {
+  topics: string[];
+  max?: number;
+}
+
+const { topics, max = Infinity } = Astro.props;
+---
+
+<ul class="tag-pills" aria-label="Technical fields">
+  {
+    topics.map((tag, i) => (
+      <li class:list={['pill', { extra: i >= max }]} data-tag={tag}>
+        {TOPIC_TAG_LABELS[tag] ?? tag}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tag-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pill {
+    font-size: 0.72rem;
+    line-height: 1.5;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid var(--info-border);
+    border-radius: 999px;
+    color: var(--info);
+  }
+
+  .pill.extra:global(:not(.is-active)) {
+    display: none;
+  }
+
+  .pill:global(.is-active) {
+    background: var(--info-fill);
+  }
+</style>

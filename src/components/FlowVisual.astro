@@ -1,0 +1,511 @@
+---
+// aello's own output for a made-up two-element wing over a moving ground, played back:
+// speed as flat bands, particles carried by the velocity field and, on taller pictures, the
+// pressure curve under the ground. The picture blends between solved states; the numbers
+// shown are only ever those of a solved state. Pointing at the tile sets the ride height.
+import { withBase } from '../lib/url';
+---
+
+<div class="fill flow-visual" data-src={withBase('aello-flow.json')}>
+  <canvas role="img" aria-label="Air flowing past a made-up two-element wing close to the ground, computed by aello"></canvas>
+  <span class="readout" aria-hidden="true"></span>
+  <span class="source">aello, inviscid 2D, illustration wing</span>
+</div>
+
+<style>
+  .flow-visual {
+    background: #16386b;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  span {
+    position: absolute;
+    color: #e6f1ff;
+    text-shadow: 0 1px 4px rgba(4, 12, 30, 0.9);
+    pointer-events: none;
+    white-space: pre-wrap;
+  }
+
+  .readout {
+    top: 0.55rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .source {
+    right: 0.75rem;
+    bottom: 0.3rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+</style>
+
+<script>
+  interface Wing { x: number[]; z: number[]; cp: number[] }
+  interface State { flap: number; h: number; cdf: number; uw: Int16Array; wings: Wing[] }
+  interface Grid { x_min: number; x_max: number; z_min: number; z_max: number; nx: number; nz: number }
+  interface Pose { h: number; flap: number }
+
+  // The two solved lines through the middle state: ride height at 14°, flap angle at 150 mm.
+  const MID: Pose = { h: 150, flap: 14 };
+  const LOW = 90;
+  const HIGH = 260;
+  const SPEED = 230; // mm of picture per second for air at the freestream speed
+
+  // Where the loop goes, how long it takes to get there and how long it stays.
+  const LOOP: [number, number, number, number][] = [
+    [90, 14, 2.6, 1.2],
+    [150, 14, 1.8, 0.2],
+    [260, 14, 2.6, 0.8],
+    [150, 14, 2.2, 0.5],
+    [150, 20, 2.0, 1.0],
+    [150, 8, 3.0, 1.0],
+    [150, 14, 1.6, 0.6],
+  ];
+  const LOOP_SECONDS = LOOP.reduce((t, k) => t + k[2] + k[3], 0);
+  const ease = (p: number) => p * p * (3 - 2 * p);
+
+  function looped(time: number): Pose {
+    let t = time % LOOP_SECONDS;
+    let from = MID;
+    for (const [h, flap, travel, stay] of LOOP) {
+      if (t < travel) {
+        const p = ease(t / travel);
+        return { h: from.h + (h - from.h) * p, flap: from.flap + (flap - from.flap) * p };
+      }
+      t -= travel;
+      if (t < stay) return { h, flap };
+      t -= stay;
+      from = { h, flap };
+    }
+    return MID;
+  }
+
+  /** One step from `at` toward `to`, keeping to the two solved lines. */
+  function toward(at: Pose, to: Pose, dt: number): Pose {
+    const move = (a: number, b: number, rate: number) => a + Math.max(-rate * dt, Math.min(rate * dt, b - a));
+    if (Math.abs(at.flap - MID.flap) > 0.01)
+      return { h: MID.h, flap: move(at.flap, to.h === MID.h ? to.flap : MID.flap, 14) };
+    if (Math.abs(to.flap - MID.flap) > 0.01) {
+      if (Math.abs(at.h - MID.h) > 0.01) return { h: move(at.h, MID.h, 170), flap: MID.flap };
+      return { h: MID.h, flap: move(at.flap, to.flap, 14) };
+    }
+    return { h: move(at.h, to.h, 170), flap: MID.flap };
+  }
+
+  // Flat blue bands for speed over freestream speed.
+  const STOPS: [number, number, number, number][] = [
+    [0.4, 8, 18, 38],
+    [0.75, 14, 34, 72],
+    [1.0, 22, 56, 107],
+    [1.25, 34, 89, 155],
+    [1.5, 58, 128, 201],
+    [1.75, 105, 171, 236],
+    [2.1, 191, 224, 255],
+  ];
+  const BANDS = 17;
+  const bandColors = new Uint32Array(BANDS);
+  for (let i = 0; i < BANDS; i++) {
+    const s = 0.4 + (i / (BANDS - 1)) * 1.7;
+    const next = STOPS.findIndex((stop) => stop[0] >= s - 1e-6);
+    const hi = next < 0 ? STOPS.length - 1 : next;
+    const [s1, ...b] = STOPS[hi];
+    const [s0, ...a] = STOPS[Math.max(0, hi - 1)];
+    const p = s1 === s0 ? 0 : Math.max(0, Math.min(1, (s - s0) / (s1 - s0)));
+    const [r, g, bl] = a.map((v, k) => Math.round(v + (b[k] - v) * p));
+    bandColors[i] = (255 << 24) | (bl << 16) | (g << 8) | r;
+  }
+
+  function run(root: HTMLElement, grid: Grid, states: State[]) {
+    const canvas = root.querySelector('canvas')!;
+    const readout = root.querySelector<HTMLElement>('.readout')!;
+    const source = root.querySelector<HTMLElement>('.source')!;
+    const ctx = canvas.getContext('2d')!;
+    const field = document.createElement('canvas');
+    const trails = document.createElement('canvas');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const { nx, nz, x_min, x_max, z_min, z_max } = grid;
+    const dx = (x_max - x_min) / (nx - 1);
+    const dz = (z_max - z_min) / (nz - 1);
+    const byHeight = states.filter((s) => s.flap === MID.flap).sort((a, b) => a.h - b.h);
+    const byFlap = states.filter((s) => s.h === MID.h).sort((a, b) => a.flap - b.flap);
+
+    const u = new Float32Array(nx * nz);
+    const w = new Float32Array(nx * nz);
+    let wings: Wing[] = [];
+    let numbers = '';
+    let posed: Pose = { h: -1, flap: -1 };
+
+    /** Blends the solved states either side of the pose into one velocity field and wing. */
+    function pose(at: Pose) {
+      if (Math.abs(at.h - posed.h) < 0.15 && Math.abs(at.flap - posed.flap) < 0.03) return false;
+      posed = { ...at };
+      const onFlapLine = Math.abs(at.flap - MID.flap) > 0.01;
+      const line = onFlapLine ? byFlap : byHeight;
+      const key = onFlapLine ? 'flap' : 'h';
+      let i = 1;
+      while (i < line.length - 1 && line[i][key] < at[key]) i++;
+      const a = line[i - 1];
+      const b = line[i];
+      const t = Math.max(0, Math.min(1, (at[key] - a[key]) / (b[key] - a[key])));
+
+      // Each neighbor's field is slid vertically to the pose's ride height before mixing.
+      const rowsA = (at.h - a.h) / dz;
+      const rowsB = (at.h - b.h) / dz;
+      const up = 2 * nx;
+      for (let r = 0; r < nz; r++) {
+        const ra = Math.max(0, Math.min(nz - 1.001, r - rowsA));
+        const rb = Math.max(0, Math.min(nz - 1.001, r - rowsB));
+        const a0 = Math.floor(ra);
+        const b0 = Math.floor(rb);
+        const fa = ra - a0;
+        const fb = rb - b0;
+        for (let c = 0; c < nx; c++) {
+          const ia = 2 * (a0 * nx + c);
+          const ib = 2 * (b0 * nx + c);
+          const ua = a.uw[ia] + (a.uw[ia + up] - a.uw[ia]) * fa;
+          const ub = b.uw[ib] + (b.uw[ib + up] - b.uw[ib]) * fb;
+          const wa = a.uw[ia + 1] + (a.uw[ia + up + 1] - a.uw[ia + 1]) * fa;
+          const wb = b.uw[ib + 1] + (b.uw[ib + up + 1] - b.uw[ib + 1]) * fb;
+          u[r * nx + c] = (ua + (ub - ua) * t) / 1000;
+          w[r * nx + c] = (wa + (wb - wa) * t) / 1000;
+        }
+      }
+      const mix = (p: number[], q: number[]) => p.map((v, k) => v + (q[k] - v) * t);
+      wings = a.wings.map((e, k) => ({
+        x: mix(e.x, b.wings[k].x),
+        z: mix(e.z, b.wings[k].z),
+        cp: mix(e.cp, b.wings[k].cp),
+      }));
+      const solved = t < 0.5 ? a : b;
+      numbers = `ride height ${solved.h} mm  |  flap ${solved.flap}°  |  downforce coefficient ${solved.cdf.toFixed(2)}`;
+      return true;
+    }
+
+    function sample(values: Float32Array, x: number, z: number) {
+      const col = Math.max(0, Math.min(nx - 1.001, (x - x_min) / dx));
+      const row = Math.max(0, Math.min(nz - 1.001, (z - z_min) / dz));
+      const c = col | 0;
+      const r = row | 0;
+      const fc = col - c;
+      const fr = row - r;
+      const i = r * nx + c;
+      const low = values[i] + (values[i + 1] - values[i]) * fc;
+      const high = values[i + nx] + (values[i + nx + 1] - values[i + nx]) * fc;
+      return low + (high - low) * fr;
+    }
+
+    // --- the view: data millimetres to canvas pixels, ground near the bottom ---
+    let W = 0;
+    let H = 0;
+    let scale = 1;
+    let strip = false;
+    let zBottom = -16;
+    const xMid = 214;
+    const px = (x: number) => W / 2 + (x - xMid) * scale;
+    const py = (z: number) => H - (z - zBottom) * scale;
+    const left = () => xMid - W / 2 / scale;
+    const right = () => xMid + W / 2 / scale;
+    const top = () => zBottom + H / scale;
+
+    interface Particle { x: number; z: number; life: number }
+    let particles: Particle[] = [];
+
+    function spawn(anywhere = false): Particle {
+      // A share starts low, so the gap under the wing is never empty.
+      const under = Math.random() < 0.3;
+      return {
+        x: anywhere ? left() + Math.random() * (right() - left()) : left() + Math.random() * 12,
+        z: 3 + Math.random() * ((under ? posed.h + 70 : top()) - 3),
+        life: 2 + Math.random() * 6,
+      };
+    }
+
+    function inside(x: number, z: number) {
+      if (x < -5 || x > 435 || z < posed.h - 5 || z > posed.h + 100) return false;
+      return wings.some((e) => {
+        let hit = false;
+        for (let i = 0, j = e.x.length - 1; i < e.x.length; j = i++) {
+          if (e.z[i] > z !== e.z[j] > z && x < ((e.x[j] - e.x[i]) * (z - e.z[i])) / (e.z[j] - e.z[i]) + e.x[i])
+            hit = !hit;
+        }
+        return hit;
+      });
+    }
+
+    function drawField() {
+      const context = field.getContext('2d')!;
+      const image = context.createImageData(field.width, field.height);
+      const pixels = new Uint32Array(image.data.buffer);
+      const stepX = W / field.width;
+      const stepY = H / field.height;
+      for (let j = 0; j < field.height; j++) {
+        const z = zBottom + (H - (j + 0.5) * stepY) / scale;
+        for (let i = 0; i < field.width; i++) {
+          const x = xMid + ((i + 0.5) * stepX - W / 2) / scale;
+          const speed = Math.hypot(sample(u, x, z), sample(w, x, z));
+          const band = Math.max(0, Math.min(BANDS - 1, Math.round(((speed - 0.4) / 1.7) * (BANDS - 1))));
+          pixels[j * field.width + i] = bandColors[band];
+        }
+      }
+      context.putImageData(image, 0, 0);
+    }
+
+    function advance(dt: number) {
+      const t = trails.getContext('2d')!;
+      t.globalCompositeOperation = 'destination-out';
+      t.fillStyle = `rgba(0,0,0,${Math.min(1, dt * 7)})`;
+      t.fillRect(0, 0, W, H);
+      t.globalCompositeOperation = 'source-over';
+      t.strokeStyle = 'rgba(232, 243, 255, 0.75)';
+      t.lineWidth = 1.1;
+      t.lineCap = 'round';
+      t.beginPath();
+      particles.forEach((p, i) => {
+        const x = p.x + sample(u, p.x, p.z) * SPEED * dt;
+        const z = p.z + sample(w, p.x, p.z) * SPEED * dt;
+        p.life -= dt;
+        if (p.life < 0 || x > right() || z < 2 || z > top() || inside(x, z)) {
+          particles[i] = spawn();
+          return;
+        }
+        t.moveTo(px(p.x), py(p.z));
+        t.lineTo(px(x), py(z));
+        p.x = x;
+        p.z = z;
+      });
+      t.stroke();
+    }
+
+    /** Reduced motion: whole streamlines in place of moving particles. */
+    function streamlines() {
+      const t = trails.getContext('2d')!;
+      t.clearRect(0, 0, W, H);
+      t.strokeStyle = 'rgba(232, 243, 255, 0.55)';
+      t.lineWidth = 1;
+      t.beginPath();
+      for (let z0 = 8; z0 < top(); z0 += 22) {
+        let x = left();
+        let z = z0;
+        t.moveTo(px(x), py(z));
+        for (let i = 0; i < 600 && x < right() && z > 1 && !inside(x, z); i++) {
+          const a = sample(u, x, z);
+          const b = sample(w, x, z);
+          const m = Math.hypot(a, b) || 1;
+          x += (a / m) * 5;
+          z += (b / m) * 5;
+          t.lineTo(px(x), py(z));
+        }
+      }
+      t.stroke();
+    }
+
+    function paint(time: number) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(field, 0, 0, W, H);
+      ctx.drawImage(trails, 0, 0, W, H);
+
+      // The moving ground.
+      const ground = py(0);
+      ctx.fillStyle = '#0a1322';
+      ctx.fillRect(0, ground, W, H - ground);
+      ctx.strokeStyle = '#a9c4ee';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([12, 9]);
+      ctx.lineDashOffset = -time * SPEED * scale;
+      ctx.beginPath();
+      ctx.moveTo(0, ground);
+      ctx.lineTo(W, ground);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Ride height, from the ground to the lowest point of the wing.
+      let low = { x: 0, z: Infinity };
+      wings[0].z.forEach((z, i) => {
+        if (z < low.z) low = { x: wings[0].x[i], z };
+      });
+      const at = px(low.x);
+      ctx.strokeStyle = 'rgba(232, 243, 255, 0.9)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(at, ground - 2);
+      ctx.lineTo(at, py(low.z) + 2);
+      for (const [y, d] of [[ground - 2, -4], [py(low.z) + 2, 4]]) {
+        ctx.moveTo(at - 3, y + d);
+        ctx.lineTo(at, y);
+        ctx.lineTo(at + 3, y + d);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1;
+      for (const e of wings) {
+        ctx.beginPath();
+        e.x.forEach((x, i) => (i ? ctx.lineTo(px(x), py(e.z[i])) : ctx.moveTo(px(x), py(e.z[i]))));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      if (strip) {
+        // Pressure coefficient along each element, suction upward, under the same x.
+        const from = ground + 22;
+        const to = H - 20;
+        const cy = (cp: number) => from + ((cp + 9) / 10) * (to - from);
+        ctx.strokeStyle = 'rgba(169, 196, 238, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px(-30), cy(0));
+        ctx.lineTo(px(460), cy(0));
+        ctx.stroke();
+        ctx.lineWidth = 1.5;
+        wings.forEach((e, k) => {
+          ctx.strokeStyle = k ? '#8fc4ff' : '#f2f7ff';
+          ctx.beginPath();
+          e.x.forEach((x, i) => (i ? ctx.lineTo(px(x), cy(e.cp[i])) : ctx.moveTo(px(x), cy(e.cp[i]))));
+          ctx.stroke();
+        });
+        ctx.fillStyle = '#a9c4ee';
+        ctx.font = '10px -apple-system, sans-serif';
+        ctx.fillText('pressure on the wing: higher means more suction', 12, ground + 15);
+        // Each loop sits under the piece of wing it belongs to.
+        ctx.textAlign = 'center';
+        wings.forEach((e, k) => {
+          const middle = (Math.min(...e.x) + Math.max(...e.x)) / 2;
+          ctx.fillText(k ? 'flap' : 'main wing', px(middle), H - 6);
+        });
+        ctx.textAlign = 'left';
+      }
+    }
+
+    // --- loop, pointer and size ---
+    let at: Pose = { ...MID };
+    let pointed: number | null = null;
+    let returning = false;
+    let loopClock = 0;
+    let clock = 0;
+    let last: number | undefined;
+    let frame = 0;
+    let visible = false;
+
+    function show() {
+      if (!pose(at)) return;
+      drawField();
+      readout.textContent = numbers;
+    }
+
+    function tick(now: number) {
+      const dt = Math.max(0, Math.min(0.05, (now - (last ?? now)) / 1000));
+      last = now;
+      clock += dt;
+      if (pointed !== null) at = toward(at, { h: pointed, flap: MID.flap }, dt);
+      else if (returning) {
+        at = toward(at, MID, dt);
+        if (Math.abs(at.h - MID.h) < 0.5 && Math.abs(at.flap - MID.flap) < 0.1) {
+          returning = false;
+          loopClock = 0;
+        }
+      } else {
+        loopClock += dt;
+        at = looped(loopClock);
+      }
+      show();
+      advance(dt);
+      paint(clock);
+      frame = requestAnimationFrame(tick);
+    }
+
+    function redraw() {
+      posed = { h: -1, flap: -1 };
+      show();
+      if (still) streamlines();
+      paint(clock);
+    }
+
+    function size() {
+      const nextW = root.clientWidth;
+      const nextH = root.clientHeight;
+      if (!nextW || !nextH || (nextW === W && nextH === H)) return;
+      W = nextW;
+      H = nextH;
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      // Taller pictures give the space under the ground to the pressure curve; the rest
+      // keep just enough there for the caption. 390 mm of air clears the highest wing.
+      strip = H >= 265;
+      const band = strip ? Math.round(H * 0.3) : 20;
+      scale = Math.min((H - band) / 390, W / 620);
+      zBottom = -band / scale;
+      for (const c of [canvas, trails]) {
+        c.width = W * ratio;
+        c.height = H * ratio;
+        c.getContext('2d')!.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+      // Under a pressure graph the caption moves up beside the graph's title.
+      source.style.bottom = strip ? 'auto' : '';
+      source.style.top = strip ? `${py(0) + 24}px` : 'auto';
+      field.width = Math.ceil(W / 2);
+      field.height = Math.ceil(H / 2);
+      redraw();
+      if (still) return;
+      particles = Array.from({ length: Math.min(380, Math.round((W * H) / 620)) }, () => spawn(true));
+      // A moment of travel, so the first frame already has trails in it.
+      for (let i = 0; i < 25; i++) advance(1 / 60);
+      paint(clock);
+    }
+
+    function play() {
+      cancelAnimationFrame(frame);
+      last = undefined;
+      if (visible && !still && W) frame = requestAnimationFrame(tick);
+    }
+
+    const target = root.closest<HTMLElement>('.tile') ?? root;
+    target.addEventListener('pointermove', (event) => {
+      if (!W) return;
+      const box = canvas.getBoundingClientRect();
+      const down = Math.max(0, Math.min(1, (event.clientY - box.top) / box.height));
+      pointed = HIGH - down * (HIGH - LOW);
+      if (still) {
+        at = { h: pointed, flap: MID.flap };
+        redraw();
+      }
+    });
+    target.addEventListener('pointerleave', () => {
+      pointed = null;
+      returning = true;
+    });
+
+    new ResizeObserver(() => {
+      size();
+      play();
+    }).observe(root);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      play();
+    }).observe(root);
+  }
+
+  const roots = [...document.querySelectorAll<HTMLElement>('.flow-visual')];
+  if (roots.length) {
+    fetch(roots[0].dataset.src!)
+      .then((response) => response.json())
+      .then((data) => {
+        const states: State[] = data.states.map((s: Omit<State, 'uw'> & { uw: string }) => ({
+          ...s,
+          uw: new Int16Array(Uint8Array.from(atob(s.uw), (ch) => ch.charCodeAt(0)).buffer),
+        }));
+        roots.forEach((root) => run(root, data.grid, states));
+      });
+  }
+</script>

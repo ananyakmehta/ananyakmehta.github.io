@@ -1,0 +1,318 @@
+---
+// A bento tile: the picture first, the words under it. The whole tile is one link; the
+// resource tabs sit above that link.
+import Ago from './Ago.astro';
+import { FIELDS, type Field, type State } from '../data/site';
+
+export interface Resource {
+  label: string;
+  href?: string; // left out while there is nothing to open yet
+}
+
+interface Props {
+  href?: string; // left out while there is no page to open
+  id?: string;
+  title: string;
+  meta?: string;
+  sentence?: string;
+  now?: { text: string; updated: string };
+  /** A pill with `prize` has a red ribbon beside it. */
+  pills?: (string | { text: string; prize: true })[];
+  /** Shown as the last pill, in its timeline color. */
+  field?: Field;
+  resources?: Resource[];
+  /** A line in very small type under the description. */
+  note?: string;
+  /** A status list that scrolls, two entries at a time. */
+  status?: [State, string][];
+  /** The design log's address; an empty string while there is none to open yet. */
+  log?: string;
+  class?: string;
+}
+
+const { href, id, title, meta, sentence, now, pills, field, resources, note, status, log, class: className } = Astro.props;
+// A tile with nothing in its picture slot is words only.
+const picture = Astro.slots.has('default');
+const STATES = { now: 'In progress', next: 'Next', done: 'Done' };
+---
+
+<article id={id} class:list={['tile', className, { linked: href }]}>
+  {
+    picture && (
+      <div class="visual">
+        <slot />
+      </div>
+    )
+  }
+  <div class="text">
+    {meta && <p class="meta">{meta}</p>}
+    <h2>{href ? <a class="cover" href={href}>{title}</a> : title}</h2>
+    {sentence && <p class="sentence">{sentence}</p>}
+    {note && <p class="note">{note}</p>}
+    {
+      now && (
+        <p class="now">
+          <span>Currently working on:</span> {now.text} <Ago date={now.updated} />
+        </p>
+      )
+    }
+    {
+      status && (
+        <ol class="status" tabindex="0" aria-label="Status; scroll for more">
+          {status.map(([state, text]) => (
+            <li class={state}>
+              <span>{STATES[state]}</span>
+              {text}
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    {
+      (pills || field) && (
+        <ul class="pills">
+          {(pills ?? []).map((pill) =>
+            typeof pill === 'string' ? (
+              <li>
+                <span>{pill}</span>
+              </li>
+            ) : (
+              <li class="prize">
+                <span>
+                  {pill.text}
+                <svg width="15" height="19" viewBox="0 0 16 20" role="img" aria-label="Prize ribbon">
+                  <path d="M4.5 10 1.5 18.5 4.6 17.4 6.6 20 8.6 12Z M11.5 10 14.5 18.5 11.4 17.4 9.4 20 7.4 12Z" fill="#b3132b" />
+                  <path d="M8 0 9.8 1.5 12.1 1.2 13 3.4 15.1 4.4 14.7 6.7 16 8.6 14.3 10.2 14.1 12.5 11.8 12.9 10.4 14.8 8 14 5.600 14.8 4.2 12.9 1.9 12.5 1.7 10.2 0 8.6 1.3 6.7.9 4.4 3 3.4 3.9 1.2 6.2 1.5Z" fill="#e0243c" />
+                  <circle cx="8" cy="7.4" r="3.2" fill="none" stroke="#fff" stroke-width="1.1" />
+                </svg>
+                </span>
+              </li>
+            )
+          )}
+          {field && (
+            <li class={`field f-${field}`}>
+              <span>{FIELDS[field]}</span>
+            </li>
+          )}
+        </ul>
+      )
+    }
+    {
+      resources && (
+        <ul class="resources">
+          {resources.map((r) => (
+            <li>
+              {r.href ? (
+                <a href={r.href} target="_blank" rel="noopener noreferrer">
+                  {r.label} ↗
+                </a>
+              ) : (
+                <span>{r.label}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      log !== undefined &&
+        (log ? (
+          <a class="log" href={log} target="_blank" rel="noopener noreferrer">
+            Design log ↗
+          </a>
+        ) : (
+          <span class="log">
+            Design log <small>coming soon</small>
+          </span>
+        ))
+    }
+  </div>
+</article>
+
+<style>
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 22px;
+    background: var(--card);
+    color: var(--fg);
+    scroll-margin-top: 6rem;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .tile.linked:hover { transform: translateY(-4px); }
+  .tile:has(.cover:focus-visible) { outline: 2px solid var(--accent); }
+
+  .visual {
+    position: relative;
+    flex: 1 1 var(--visual, 15rem);
+    min-height: var(--visual-min, 15rem);
+    overflow: hidden;
+  }
+
+  /* Whatever goes in the picture area fills it. */
+  .visual > :global(img),
+  .visual > :global(video),
+  .visual > :global(.fill) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .tile:hover .visual > :global(img),
+  .tile:hover .visual > :global(video) { scale: 1.04; }
+
+  .text { padding: 0.95rem 1.25rem 1.15rem; }
+  h2 { font-size: var(--title, 1.2rem); }
+  .cover { text-decoration: none; }
+  .cover::after { content: ''; position: absolute; inset: 0; }
+
+  p { margin: 0.4rem 0 0; }
+  .meta { margin: 0 0 0.3rem; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); white-space: pre-wrap; }
+  .sentence { color: var(--dim); font-size: 0.92rem; }
+  .now { font-size: 0.9rem; }
+  .now > span:first-child { font-weight: 700; }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 0;
+  }
+
+  .pills li {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.76rem;
+  }
+
+  .pills li > span {
+    border-radius: 999px;
+    background: var(--soft);
+    padding: 0.15rem 0.7rem;
+  }
+
+  /* The ribbon sits inside the pill it belongs to. */
+  .pills .prize > span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding-right: 0.45rem;
+  }
+
+  .pills .prize svg { width: 12px; height: 15px; }
+
+  .note { font-size: 0.68rem; line-height: 1.5; color: var(--dim); }
+
+  /* Two entries show; the rest scroll. The bar is always drawn, so that it is noticed. */
+  .status {
+    height: 7.6rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    list-style: none;
+    border-radius: 12px;
+    background: var(--soft);
+  }
+
+  .status::-webkit-scrollbar { width: 8px; }
+  .status::-webkit-scrollbar-thumb { border-radius: 8px; background: #8fb4e0; }
+
+  .status li {
+    position: relative;
+    height: 3.8rem;
+    overflow: hidden;
+    padding: 0.45rem 0.8rem 0 2.1rem;
+    scroll-snap-align: start;
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+
+  .status li::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 0.65rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .status li.now::before { background: transparent; border: 3px solid var(--accent); }
+  .status li.next::before { background: #a9c4e4; }
+  .status li span { display: block; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+
+  .log {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+    border-radius: 12px;
+    background: var(--fg);
+    color: var(--card);
+    padding: 0.8rem 1rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  a.log:hover { background: var(--accent); color: #fff; }
+  .log small { font-size: 0.72rem; font-weight: 500; opacity: 0.75; }
+
+  @media (max-width: 500px) {
+    .status { height: 10rem; }
+    .status li { height: 5rem; }
+  }
+
+  .pills .field > span {
+    background: var(--c-light);
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0.8rem 0 0;
+  }
+
+  .resources a,
+  .resources span {
+    position: relative;
+    z-index: 1;
+    display: block;
+    border-radius: 9px;
+    background: var(--fg);
+    color: var(--card);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .resources a:hover { background: var(--accent); color: #fff; }
+  /* Named, with nothing to open. */
+  .resources span { background: var(--soft); color: var(--fg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile,
+    .visual > :global(*) { transition: none; }
+  }
+</style>

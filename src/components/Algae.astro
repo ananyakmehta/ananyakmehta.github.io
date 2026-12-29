@@ -1,0 +1,19 @@
+---
+// The one hand-drawn mark on the site: an underline of algae, a nearly flat squiggle with
+// small leaves. It repeats to any width without stretching them.
+---
+
+<span class="algae" aria-hidden="true"></span>
+
+<style>
+  .algae {
+    display: block;
+    width: 100%;
+    height: var(--algae, 6px);
+    margin-top: 0.15rem;
+    color: var(--accent);
+    background: currentColor;
+    /* One strand is 80 by 6. */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='6' viewBox='0 0 80 6'%3E%3Cpath d='M0 3.2C7 2.3 13 2.3 20 3.2S33 4.1 40 3.2S53 2.3 60 3.2S73 4.1 80 3.2' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M10 2.6C11.8 .3 15.4 -.2 19 .5C17 2.7 13.4 3.4 10 2.6ZM30 3.8C33.6 3.4 37.2 4.2 39 5.9C35.4 6.4 31.6 5.8 30 3.8ZM52 2.5C53 .6 55.6 0 58.4 .4C57.2 2.4 54.8 3.1 52 2.5ZM68 3.9C70.8 3.6 73.8 4.4 75 5.9C72 6.4 69.2 5.6 68 3.9Z' fill='%23000'/%3E%3C/svg%3E") repeat-x left center / calc(var(--algae, 6px) * 40 / 3) var(--algae, 6px);
+  }
+</style>

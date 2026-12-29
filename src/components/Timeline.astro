@@ -1,0 +1,648 @@
+---
+// Everything so far, one long fish per entry: the tail is where it starts and the head
+// where it ends. Fields are stacked in bands. On first view the fish swim out in order of
+// time, and the ones that are still going give off bubbles.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { ENTRIES, FIELDS, type Field } from '../data/site';
+import Algae from './Algae.astro';
+import { formatShortDateRange } from '../lib/dates';
+import { getBlockAsset } from '../lib/blockAssets';
+import { withBase } from '../lib/url';
+
+const blocks = await getCollection('blocks');
+
+// Months since May 2023. Everything before that is squeezed into the first 12% of the width.
+const BREAK = 12;
+const months = (ym: string) => {
+  const [y, m] = ym.split('-').map(Number);
+  return (y - 2023) * 12 + (m - 5);
+};
+const today = new Date();
+const now = (today.getFullYear() - 2023) * 12 + (today.getMonth() + 1 - 5) + today.getDate() / 31;
+const span = now + 1.2;
+const pct = (m: number) => (m < 0 ? 0 : BREAK + (m / span) * (100 - BREAK));
+
+const rows = ENTRIES.map((entry) => {
+  const block = blocks.find((b) => b.data.slug === entry.block)?.data;
+  const start = block?.dateStart ?? entry.start!;
+  const end = block ? block.dateEnd : entry.end;
+  const point = entry.point ?? false;
+  const ongoing = !end && !point;
+  const from = pct(months(start));
+  const to = point ? pct(months(start) + 1) : ongoing ? pct(now) : pct(months(end!) + 1);
+  return {
+    ...entry,
+    summary: entry.summary ?? block!.cardSummary,
+    from,
+    to,
+    ongoing,
+    point,
+    label: entry.dates ?? formatShortDateRange(start, end),
+    image: block ? getBlockAsset(block.slug, block.heroImage.src) : null,
+  };
+});
+
+const bands = (Object.keys(FIELDS) as Field[]).map((field) => ({
+  field,
+  rows: rows
+    .filter((r) => r.field === field && !r.on)
+    .map((r) => ({ ...r, star: rows.find((s) => s.on === r.id) })),
+}));
+
+const years = [];
+for (let y = 2024; months(`${y}-01`) < now; y++) years.push({ y, x: pct(months(`${y}-01`)) });
+---
+
+<section class="timeline sea" id="timeline">
+  <div class="inner">
+    <header>
+      <div class="heading">
+        <h2>Timeline</h2>
+        <Algae />
+      </div>
+      <button type="button" class="btn replay">Replay</button>
+    </header>
+
+    <p class="blurb">
+      Although I primarily work in aerospace, I explored quite a bit before getting there. Here’s
+      a timeline of my past work and experience.
+    </p>
+    <p class="blurb">Catch a fish to learn more!</p>
+
+    <div class="scroll">
+      <div class="chart" data-now={pct(now)} data-span={span}>
+        {
+          bands.map((band) => (
+            <div class={`band f-${band.field}`}>
+              <p class="field">{FIELDS[band.field]}</p>
+              <div class="rows">
+                {band.rows.map((r) => (
+                  <div class:list={['row', { starred: r.star }]}>
+                    <button
+                      type="button"
+                      class:list={['mark', { live: r.ongoing }]}
+                      data-id={r.id}
+                      data-from={r.from}
+                      data-to={r.to}
+                      style={`left:${r.from}%`}
+                      aria-expanded="false"
+                      aria-label={`${r.name}, ${r.label}`}
+                    >
+                      <svg aria-hidden="true" />
+                      {r.ongoing && (
+                        <span class="bubbles" aria-hidden="true">
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                      )}
+                    </button>
+                    <span
+                      class="label"
+                      style={r.from > 58 ? `right:${100 - Math.max(r.to, r.from + 1)}%` : `left:${r.from}%`}
+                    >
+                      <b>{r.name}</b>
+                      <small>{r.label}</small>
+                    </span>
+                    {r.star && (
+                      <>
+                        <button
+                          type="button"
+                          class="mark star"
+                          data-id={r.star.id}
+                          data-from={r.star.from}
+                          data-to={r.star.to}
+                          style={`left:${r.star.from}%`}
+                          aria-expanded="false"
+                          aria-label={`${r.star.name}, ${r.star.label}`}
+                        >
+                          {/* A starfish: a five-pointed star with rounded arms. */}
+                          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+                            <path d="M12 3.2 14.5 8.9 20.7 9.5 16 13.6 17.4 19.7 12 16.5 6.6 19.7 8 13.6 3.3 9.5 9.5 8.9Z" />
+                            <circle cx="10.4" cy="12" r="1" />
+                            <circle cx="13.6" cy="12" r="1" />
+                          </svg>
+                        </button>
+                        <span class="label under" style={`left:${r.star.from}%`}>
+                          <b>{r.star.name}</b>
+                          <small>{r.star.label}</small>
+                        </span>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+
+        <div class="scale" aria-hidden="true">
+          <span style="left:0">2019</span>
+          <span class="skip" style={`left:${BREAK}%`}>≈</span>
+          {years.map((t) => <span style={`left:${t.x}%`}>{t.y}</span>)}
+          <span style={`left:${pct(now)}%`}>now</span>
+        </div>
+        <div class="playhead" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+
+    <div class="details" aria-live="polite">
+      {
+        rows.map((r) => (
+          <article class={`detail panel f-${r.field}`} data-for={r.id} hidden>
+            <button type="button" class="close" aria-label="Close">×</button>
+            <div>
+              <p class="eyebrow">
+                {`${FIELDS[r.field]}  |  ${r.label}`}
+              </p>
+              <h3>{r.name}</h3>
+              {r.summary.split('\n\n').map((paragraph) => <p class="summary">{paragraph}</p>)}
+              {r.note && <p class="note">{r.note}</p>}
+              {r.href &&
+                (r.href.startsWith('http') ? (
+                  <a class="btn solid" href={r.href} target="_blank" rel="noopener noreferrer">
+                    See more →
+                  </a>
+                ) : (
+                  <a class="btn solid" href={withBase(r.href)}>
+                    See more →
+                  </a>
+                ))}
+            </div>
+            {r.image && <Image src={r.image} alt="" width={r.id === 'lai' ? 960 : 420} />}
+          </article>
+        ))
+      }
+    </div>
+
+    <slot />
+  </div>
+</section>
+
+<style>
+  .timeline {
+    background: var(--bg);
+    color: var(--fg);
+    padding: 3.5rem 2rem 4.5rem;
+    scroll-margin-top: 3rem;
+  }
+
+  .inner {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h2 {
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+  }
+
+  .heading {
+    width: fit-content;
+  }
+
+  .blurb {
+    max-width: 62ch;
+    margin: 0 0 0.5rem;
+    color: var(--dim);
+  }
+
+  .replay {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .scroll {
+    overflow-x: auto;
+    padding: 0 4px;
+  }
+
+  .chart {
+    --gutter: 9rem;
+    position: relative;
+    min-width: 880px;
+    padding: 1.5rem 0 2rem;
+  }
+
+  .band {
+    display: grid;
+    grid-template-columns: var(--gutter) 1fr;
+    border-top: 1px solid var(--line);
+    padding: 0.6rem 0;
+  }
+
+  .field {
+    margin: 0;
+    padding-top: 0.1rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c);
+  }
+
+  .row {
+    position: relative;
+    height: 3.6rem;
+  }
+
+  /* Room under this fish for the starfish's name. */
+  .row.starred { height: 5.6rem; }
+
+  /* Each name sits right on top of its own fish, well clear of the fish above. */
+  .label {
+    pointer-events: none; /* the fish's own reach covers its name */
+    position: absolute;
+    top: 0.85rem;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    transition: opacity 0.5s;
+  }
+
+  .label b {
+    font-weight: 600;
+    margin-right: 0.55rem;
+  }
+
+  .label small {
+    font-size: 0.76rem;
+    color: var(--dim);
+  }
+
+  .mark {
+    position: absolute;
+    top: 2.05rem;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c);
+    transition: color 0.2s, transform 0.2s;
+  }
+
+  /* What can be clicked: the fish and its name together, sized by the script. */
+  .mark::before {
+    content: '';
+    position: absolute;
+    left: var(--reach-x, -6px);
+    top: var(--reach-y, -6px);
+    width: var(--reach-w, calc(100% + 12px));
+    height: var(--reach-h, calc(100% + 12px));
+  }
+
+  .mark :global(svg) {
+    display: block;
+    height: 16px;
+    overflow: visible;
+  }
+
+  .mark.star { top: 1.9rem; height: 21px; margin-left: -4px; }
+  .mark.star svg { height: 21px; }
+  .star path { fill: currentColor; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
+  .star circle { fill: var(--bg); }
+
+  .label.under {
+    top: 3.3rem;
+    line-height: 1.25;
+  }
+
+  .label.under b,
+  .label.under small { display: block; }
+
+  /* Under the pointer, or open, a fish turns the lighter shade of its color. */
+  .mark:hover,
+  .mark[aria-expanded='true'] {
+    color: var(--c-light);
+    transform: translateY(-1px);
+  }
+
+  .mark:hover :global(circle),
+  .mark[aria-expanded='true'] :global(circle) { fill: var(--fg); }
+
+  /* Ongoing fish keep beating their tails, and bubbles rise from their mouths. */
+  .mark.live :global(.tail) {
+    transform-origin: 9px 8px;
+    animation: beat 1.5s ease-in-out infinite;
+  }
+
+  .bubbles {
+    position: absolute;
+    left: 100%;
+    top: -6px;
+    width: 18px;
+    height: 22px;
+    pointer-events: none;
+  }
+
+  .bubbles i {
+    position: absolute;
+    bottom: 4px;
+    width: 6px;
+    height: 6px;
+    border: 1.4px solid currentColor;
+    border-radius: 50%;
+    opacity: 0;
+    animation: bubble 2.4s ease-in infinite;
+  }
+
+  .bubbles i:nth-child(1) { left: 3px; }
+  .bubbles i:nth-child(2) { left: 9px; width: 4px; height: 4px; animation-delay: 0.8s; }
+  .bubbles i:nth-child(3) { left: 6px; width: 8px; height: 8px; animation-delay: 1.6s; }
+
+  @keyframes bubble {
+    0% { opacity: 0; translate: 0 4px; }
+    20% { opacity: 1; }
+    100% { opacity: 0; translate: 3px -18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubbles i { animation: none; opacity: 0.9; }
+    .bubbles i:nth-child(2) { translate: 0 -8px; }
+    .bubbles i:nth-child(3) { translate: 2px -14px; }
+  }
+
+  @keyframes beat {
+    50% {
+      transform: scaleY(0.62) skewY(5deg);
+    }
+  }
+
+  .scale,
+  .playhead {
+    position: absolute;
+    left: var(--gutter);
+    right: 0;
+    pointer-events: none;
+  }
+
+  .scale {
+    bottom: 0;
+    height: 1.4rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.75rem;
+    color: var(--dim);
+  }
+
+  .scale span {
+    position: absolute;
+    top: 0.3rem;
+    transform: translateX(-50%);
+  }
+
+  .scale span:first-child {
+    transform: none;
+  }
+
+  .playhead {
+    top: 0;
+    bottom: 1.4rem;
+    overflow: clip;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .playhead span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-left: 1px solid var(--accent);
+    padding-left: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .playhead:global(.on) {
+    opacity: 1;
+  }
+
+  .details {
+    margin-top: 1.5rem;
+  }
+
+  .close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.8rem;
+    border: 0;
+    background: none;
+    color: var(--dim);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .detail {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .detail .note {
+    font-size: 0.68rem;
+    color: var(--dim);
+  }
+
+  .detail[hidden] {
+    display: none;
+  }
+
+  .detail:not([hidden]) {
+    animation: rise 0.45s both;
+  }
+
+  .detail > div {
+    flex: 1;
+  }
+
+  .detail .eyebrow {
+    white-space: pre-wrap;
+  }
+
+  .detail h3 {
+    font-size: 1.45rem;
+    margin: 0.2rem 0 0.6rem;
+  }
+
+  .detail { scroll-margin-block: 5rem 1.5rem; }
+
+  .summary {
+    color: var(--dim);
+    max-width: 62ch;
+    margin: 0 0 1rem;
+  }
+
+  .detail :global(img) {
+    width: 14rem;
+    height: auto;
+    border-radius: 12px;
+    background: #fff;
+    margin-right: 1.5rem;
+  }
+
+  /* The LAI picture is a wide banner: show its middle, so the fish can be made out. */
+  .detail[data-for='lai'] :global(img) {
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+  }
+
+  @media (max-width: 700px) {
+    .timeline {
+      padding-inline: 1rem;
+    }
+
+    .detail {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Around the fish the pointer is a fishing net, held by the middle of its hoop. */
+  .timeline header,
+  .timeline .blurb,
+  .timeline .chart,
+  .timeline .chart .mark {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke-linecap='round'%3E%3CclipPath id='n'%3E%3Cpath d='M2.5 9C3 19 6 27 11.5 27.5C17 27 21 19 21.5 9Z'/%3E%3C/clipPath%3E%3Cg stroke='%23fff' stroke-width='5'%3E%3Cpath d='M2.5 9C3 19 6 27 11.5 27.5C17 27 21 19 21.5 9'/%3E%3Cellipse cx='12' cy='9' rx='9.5' ry='5.5'/%3E%3Cpath d='M20.5 12 29.5 27'/%3E%3C/g%3E%3Cpath d='M2.5 9C3 19 6 27 11.5 27.5C17 27 21 19 21.5 9Z' fill='%23fff' fill-opacity='.7'/%3E%3Cpath d='M-4 8 20 32M0 4 24 28M4 0 28 24M10-2 32 20M28 8 4 32M24 4 0 28M20 0-4 24M14-2-8 20' stroke='%2310233f' stroke-width='.9' clip-path='url%28%23n%29'/%3E%3Cg stroke='%2310233f'%3E%3Cpath d='M2.5 9C3 19 6 27 11.5 27.5C17 27 21 19 21.5 9' stroke-width='1.4'/%3E%3Cg stroke-width='2.4'%3E%3Cellipse cx='12' cy='9' rx='9.5' ry='5.5'/%3E%3C/g%3E%3Cg stroke-width='3'%3E%3Cpath d='M20.5 12 29.5 27'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 12 9, pointer;
+  }
+</style>
+
+<style is:global>
+  /* Entries the time line has not reached yet stay out of sight. */
+  .timeline .chart.waiting .mark:not(.born),
+  .timeline .chart.waiting .mark:not(.born) + .label {
+    opacity: 0;
+  }
+</style>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.timeline')!;
+  const chart = section.querySelector<HTMLElement>('.chart')!;
+  const marks = [...chart.querySelectorAll<HTMLButtonElement>('.mark')];
+  const details = [...section.querySelectorAll<HTMLElement>('.detail')];
+  const playhead = chart.querySelector<HTMLElement>('.playhead')!;
+  const scroller = section.querySelector<HTMLElement>('.scroll')!;
+  const cursor = playhead.querySelector<HTMLElement>('span')!;
+  const NOW = Number(chart.dataset.now);
+  const SPAN = Number(chart.dataset.span);
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Clicking a fish opens its summary and brings it into view; clicking it again, or ×,
+  // closes it.
+  const open = (id: string | null) => {
+    marks.forEach((m) => m.setAttribute('aria-expanded', String(m.dataset.id === id)));
+    details.forEach((d) => (d.hidden = d.dataset.for !== id));
+    details.find((d) => !d.hidden)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+  };
+  marks.forEach((m) =>
+    m.addEventListener('click', () => open(m.getAttribute('aria-expanded') === 'true' ? null : m.dataset.id!))
+  );
+  section.querySelectorAll('.close').forEach((b) => b.addEventListener('click', () => open(null)));
+
+  // A fish of any length: a forked tail, a short taper just behind it, then a body of
+  // even height up to a blunt head, with one gill line and an eye. The outline is drawn to
+  // size, so nothing is stretched.
+  function fish(length: number) {
+    const L = Math.max(length, 34);
+    const fin = Math.max(19, L - 29);
+    return `<path class="tail" fill="currentColor" d="M0 1C4 3.5 7 5.5 10 8C7 10.5 4 12.5 0 15C2.5 10.5 2.500 5.5 0 1Z"/>
+      <path fill="currentColor" opacity=".55" d="M${fin} 2.5C${fin + 3} -1.5 ${fin + 8} -2 ${fin + 13} 2.5Z"/>
+      <path fill="currentColor" d="M9 6.2C13 5.6 15 2 21 2H${L - 7}C${L - 2} 2 ${L} 4.5 ${L} 8S${L - 2} 14 ${L - 7} 14H21C15 14 13 10.4 9 9.8Z"/>
+      <path fill="none" stroke="var(--bg)" stroke-width="1.3" opacity=".8" d="M${L - 12} 3.5Q${L - 9} 8 ${L - 12} 12.5"/>
+      <circle fill="var(--bg)" cx="${L - 6}" cy="6.6" r="1.4"/>`;
+  }
+
+  /** Stretches each fish's clickable area over its name. */
+  function reach() {
+    for (const mark of marks) {
+      const label = mark.nextElementSibling;
+      if (!label?.classList.contains('label')) continue;
+      const m = mark.getBoundingClientRect();
+      const l = label.getBoundingClientRect();
+      const x = Math.min(m.left, l.left) - 6;
+      const y = Math.min(m.top, l.top) - 6;
+      mark.style.setProperty('--reach-x', `${x - m.left}px`);
+      mark.style.setProperty('--reach-y', `${y - m.top}px`);
+      mark.style.setProperty('--reach-w', `${Math.max(m.right, l.right) + 6 - x}px`);
+      mark.style.setProperty('--reach-h', `${Math.max(m.bottom, l.bottom) + 6 - y}px`);
+    }
+  }
+
+  /** Draws every fish as far as it has swum by the time line's position `head` (in %). */
+  function draw(head: number) {
+    const width = chart.querySelector('.rows')!.getBoundingClientRect().width;
+    for (const mark of marks) {
+      const from = Number(mark.dataset.from);
+      const to = Number(mark.dataset.to);
+      const born = head >= from - 0.001;
+      mark.classList.toggle('born', born);
+      if (mark.classList.contains('star')) continue;
+      const full = ((to - from) / 100) * width;
+      const shown = Math.max(34, Math.min(full, ((head - from) / 100) * width));
+      const svg = mark.querySelector('svg')!;
+      // Very new entries keep the smallest fish, moved back so that it ends at its date.
+      mark.style.marginLeft = `${Math.min(0, full - 34)}px`;
+      mark.style.width = `${shown}px`;
+      svg.setAttribute('width', String(shown));
+      svg.setAttribute('viewBox', `0 0 ${shown} 16`);
+      svg.innerHTML = fish(shown);
+    }
+    if (head >= 100) reach();
+  }
+
+  const yearAt = (x: number) => {
+    if (x <= 12) return Math.floor(2019 + (x / 12) * (4 + 4 / 12));
+    return Math.floor(2023 + (4 + ((x - 12) / 88) * SPAN) / 12);
+  };
+
+  let frame = 0;
+  function play() {
+    cancelAnimationFrame(frame);
+    if (still) return draw(100);
+    chart.classList.add('waiting');
+    playhead.classList.add('on');
+    let began: number | undefined;
+    const tick = (t: number) => {
+      began ??= t;
+      const p = Math.min(1, (t - began) / 4200);
+      const eased = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+      const head = eased * NOW;
+      draw(p === 1 ? 100 : head);
+      cursor.style.left = `${head}%`;
+      // On narrow screens the chart scrolls sideways; keep the playhead in view.
+      if (chart.offsetWidth > scroller.clientWidth)
+        scroller.scrollLeft = cursor.getBoundingClientRect().left - playhead.getBoundingClientRect().left - scroller.clientWidth * 0.6;
+      cursor.textContent = String(yearAt(head));
+      if (p < 1) frame = requestAnimationFrame(tick);
+      else {
+        playhead.classList.remove('on');
+        chart.classList.remove('waiting');
+      }
+    };
+    frame = requestAnimationFrame(tick);
+  }
+
+  draw(100);
+  document.fonts.ready.then(() => !chart.classList.contains('waiting') && draw(100));
+  new ResizeObserver(() => !chart.classList.contains('waiting') && draw(100)).observe(chart);
+  section.querySelector('.replay')!.addEventListener('click', play);
+
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      play();
+    },
+    { threshold: 0.35 }
+  );
+  seen.observe(chart);
+</script>

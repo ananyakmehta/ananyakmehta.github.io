@@ -1,0 +1,49 @@
+---
+// The site's fish: a smooth clownfish facing right, in the current text colour.
+interface Props {
+  size?: number;
+  class?: string;
+}
+
+const { size = 48, class: className } = Astro.props;
+---
+
+<svg
+  class:list={['fish', className]}
+  viewBox="0 0 64 32"
+  width={size}
+  height={size / 2}
+  aria-hidden="true"
+>
+  <path class="tail" d="M18 16C13 13 9 7 2 6c3 6 3 14 0 20 7-1 11-7 16-10Z"></path>
+  <path class="fin" d="M27 8.500c4-6.500 14-7 19-0.500-6-1.200-13-0.800-19 0.500Z"></path>
+  <path class="fin" d="M33 24.500c2 4.500 6 5.500 10 4.500-1.500-1.500-2.500-3-3-5Z"></path>
+  <path d="M15 16C22 6 44 3 57 13q4 3 0 6C44 29 22 26 15 16Z"></path>
+  <path class="band" d="M45 8c-3.500 5-3.500 11 0 16"></path>
+  <path class="band" d="M29.500 9.500c-2.500 4-2.500 9 0 13"></path>
+  <circle class="eye" cx="52" cy="14.500" r="1.700"></circle>
+</svg>
+
+<style>
+  .fish {
+    display: block;
+    flex: none;
+    fill: currentColor;
+    overflow: visible;
+  }
+
+  .fin {
+    opacity: 0.55;
+  }
+
+  .band {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.82);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .eye {
+    fill: #0a1322;
+  }
+</style>

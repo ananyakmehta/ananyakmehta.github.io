@@ -1,0 +1,19 @@
+---
+// The CAD model of the single seater.
+import { Image } from 'astro:assets';
+import { getBlockAsset } from '../lib/blockAssets';
+---
+
+<div class="fill car-visual">
+  <Image class="model" src={getBlockAsset('cad-car', 'full-car.png')} alt="CAD model of the single seater" width={900} />
+</div>
+
+<style>
+  .car-visual { background: #333; }
+
+  .car-visual :global(.model) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

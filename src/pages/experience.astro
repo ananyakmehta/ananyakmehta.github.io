@@ -1,0 +1,361 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Tile from '../components/Tile.astro';
+import Algae from '../components/Algae.astro';
+import PixelFish from '../components/PixelFish.astro';
+import FlowVisual from '../components/FlowVisual.astro';
+import CarVisual from '../components/CarVisual.astro';
+import Flipbook from '../components/Flipbook.astro';
+import LotteryVisual from '../components/LotteryVisual.astro';
+import { getBlockAsset, getBlockVideo } from '../lib/blockAssets';
+import { formatShortDateRange } from '../lib/dates';
+import { withBase } from '../lib/url';
+import { AELLO_SHORT, DESIGN_LOGS, LAI_NOTE, NCAN_TEXT, NOW, PAPER_URL, STATUS, TA_TEXT } from '../data/site';
+
+const blocks = await getCollection('blocks');
+const project = (slug: string) => {
+  const data = blocks.find((b) => b.data.slug === slug)!.data;
+  return {
+    dates: formatShortDateRange(data.dateStart, data.dateEnd),
+    title: data.title,
+    sentence: data.cardSummary,
+    href: withBase(`projects/${slug}/`),
+  };
+};
+const role = (dates: string) => `${dates}  |  Research Contributor`;
+
+const car = project('cad-car');
+const sinai = project('mount-sinai');
+const jain = project('gt-research');
+const gait = project('torque-ml');
+const mobility = project('mobility-platform');
+const lai = project('lai');
+
+const SKILLS = [
+  ['CAD', ['SolidWorks', 'Fusion 360', 'Onshape']],
+  ['Programming languages', ['Python', 'C', 'C++']],
+  ['Simulation', ['SimScale', 'OpenSim']],
+  ['Fabrication', ['CNC machining', 'Cut2D', '3D printing']],
+  ['Other software and libraries', ['PyTorch', 'Linux']],
+  ['Areas', ['Fluids and aerodynamics', 'Mechanical design', 'Biomechanics', 'Neuroscience', 'Robotics']],
+] as const;
+const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
+---
+
+<Layout title="Experience + Projects | Ananya Mehta" current="experience" tone="sea">
+  {/* Newest work at the surface, older work deeper. */}
+  <main>
+    <section class="depth" aria-labelledby="now">
+      <div class="wrap">
+        <div class="title-block">
+          <h1 class="page-title">Experience + Projects</h1>
+          <Algae />
+        </div>
+
+        <div class="group-row">
+          <h2 class="group" id="now">Current</h2>
+          <a class="to-skills" href="#skills">skills <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="board current">
+      <Tile
+        class="half"
+        id="aello"
+        meta="Dec 2026 – Present"
+        title="aello"
+        sentence={AELLO_SHORT}
+        now={NOW.aello}
+        status={STATUS.aello}
+        pills={['Independent', 'Open-source Python library']}
+        field="aero"
+        log={DESIGN_LOGS.aello}
+      >
+        <FlowVisual />
+      </Tile>
+      <Tile
+        class="half"
+        id="car"
+        meta={car.dates}
+        title={car.title}
+        sentence={car.sentence}
+        now={NOW.car}
+        status={STATUS.car}
+        pills={['Independent']}
+        field="aero"
+        log={DESIGN_LOGS.car}
+      >
+        <CarVisual />
+      </Tile>
+        </div>
+        <p class="blogs">looking for a project page? check out their respective blogs!</p>
+      </div>
+    </section>
+
+    <section class="depth lab" aria-labelledby="lab">
+      <div class="wrap">
+        <h2 class="group" id="lab">Affiliated Research / Internships</h2>
+        <div class="board research">
+      <Tile
+        class="five"
+        meta={role(jain.dates)}
+        title={`${jain.title} @ Jain Lab, Georgia Tech`}
+        sentence={jain.sentence}
+        pills={['Research']}
+        field="aero"
+        href={jain.href}
+      >
+        <Flipbook />
+      </Tile>
+      <div class="stack">
+      <Tile
+        class="lead-card"
+        meta={role(sinai.dates)}
+        title={`${sinai.title} @ Schiller Lab, Mount Sinai`}
+        sentence={sinai.sentence}
+        pills={['Research', '2 Lab presentations (Saez & Schiller)']}
+        resources={[
+          { label: 'Paper', href: PAPER_URL },
+          { label: 'Code', href: 'https://github.com/ananyakmehta/AAFSEC' },
+          { label: 'Lab presentation', href: 'https://colab.research.google.com/drive/1MueEXoAbNQfDaSnjF2XuW0HwzdyAXkib' },
+        ]}
+        field="neuro"
+        href={sinai.href}
+      >
+        <Image src={getBlockAsset('mount-sinai', 'card-spectrogram.png')} alt="Spectrogram of one spoken word with its pitch contour" width={1100} />
+        <span class="badge"><PixelFish width={32} /> Published &amp; Featured Research in NHSJS</span>
+      </Tile>
+      <Tile
+        class="brief"
+        id="ncan"
+        meta="Jun – Aug 2023"
+        title="BCI Research @ NCAN"
+        sentence={NCAN_TEXT}
+        field="neuro"
+      />
+      </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="depth past" aria-labelledby="past">
+      <div class="wrap">
+        <h2 class="group" id="past">Other past projects</h2>
+        <div class="board small">
+      <Tile
+        class="third"
+        id="lai"
+        meta="Aug – Oct 2026"
+        title="LAI Signup @ Presentation High School"
+        sentence={lai.sentence}
+        note={LAI_NOTE}
+        pills={['Independent', 'Contracted by school']}
+        field="teams"
+      >
+        <LotteryVisual />
+      </Tile>
+      <Tile
+        class="third"
+        meta={gait.dates}
+        title={gait.title}
+        sentence={gait.sentence}
+        pills={['Independent', 'Synopsys Science Fair']}
+        resources={[
+          { label: 'Code', href: 'https://github.com/ananyakmehta/GaitInjuryML' },
+          { label: 'Notebook', href: 'https://docs.google.com/document/d/1YoAQugiUd8sRVcvxO3cbhCyYpxY1gMb8A0GtmLoq_g8/edit' },
+        ]}
+        field="bio"
+        href={gait.href}
+      >
+        <Image src={getBlockAsset('torque-ml', 'card-skeleton.png')} alt="OpenSim skeleton mid-stride" width={900} />
+      </Tile>
+      <Tile
+        class="third"
+        meta={mobility.dates}
+        title={mobility.title}
+        sentence={mobility.sentence}
+        pills={['Independent', { text: 'Synopsys Science Fair', prize: true }, 'California Science and Engineering Fair']}
+        resources={[
+          { label: 'Notebook', href: 'https://docs.google.com/document/d/1Y1MLrlRt2QYCGaMsplSgN8uySM3B4NgMJTjhIoaWR4U/edit' },
+          { label: 'CSEF' },
+        ]}
+        field="bio"
+        href={mobility.href}
+      >
+        <video src={walking.url} poster={walking.poster?.src} autoplay muted loop playsinline aria-label="The platform walking"></video>
+      </Tile>
+        </div>
+      </div>
+    </section>
+
+    <section class="depth study" aria-labelledby="teaching">
+      <div class="wrap">
+        <h2 class="group" id="teaching">Teaching</h2>
+        <div class="board">
+          <Tile
+            class="half"
+            id="ta"
+            meta="Aug 2025 – Present"
+            title="Math and Physics TA @ Presentation High School"
+            sentence={TA_TEXT}
+            field="teams"
+          />
+          <Tile
+            class="half"
+            id="sat"
+            meta="Feb – Mar 2026"
+            title="SAT Math Bootcamp Tutor @ Schoolhouse.world"
+            sentence="Schoolhouse.world is a nonprofit with free peer tutoring, including four-week SAT bootcamps. I taught an eight-session math bootcamp for students scoring 600–690, ahead of the March 2026 SAT. I planned the sessions around the students’ diagnostics, covered every SAT math domain, and worked through problems and test strategies with them, such as using Desmos. On diagnostics, students gained about 80 points on average."
+            pills={['Volunteer']}
+            field="teams"
+          />
+        </div>
+
+        <h2 class="group skills-title" id="skills">Skills</h2>
+        <dl class="skills panel">
+          {
+            SKILLS.map(([name, items]) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>{items.join('  |  ')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  /* The same blue a step deeper at each waterline, newest work at the surface. */
+  .depth .wrap { padding-block: 1.5rem 2.75rem; }
+  .depth:first-child .wrap { padding-top: 2.25rem; }
+  .lab { --depth: #b4cfee; }
+  .past { --depth: #a0c1e7; }
+
+  .lab,
+  .past,
+  .study {
+    position: relative;
+    background: var(--depth);
+  }
+
+  /* The waterline where one depth meets the next, drawn a little unevenly. */
+  .lab::before,
+  .past::before,
+  .study::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% - 1px);
+    height: 12px;
+    background: var(--depth);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='12' viewBox='0 0 260 12' preserveAspectRatio='none'%3E%3Cpath d='M0 8C17 3 33 2 53 6S90 12 110 8S143 1 167 4S203 12 225 9S247 5 260 8V12H0Z'/%3E%3C/svg%3E") repeat-x left bottom / 260px 12px;
+  }
+
+  .study { --depth: #94b7e3; }
+
+  /* The last depth runs on under the contact line. */
+  :global(footer) { background: #94b7e3; --dim: #10233f; }
+
+  /* "skills" sits over the right-hand card, level with the group's name. */
+  .group-row {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.2rem;
+    align-items: center;
+  }
+
+  .group-row .group { grid-column: span 6; }
+
+  .to-skills {
+    grid-column: 7 / -1;
+    justify-self: center;
+    margin-bottom: 1rem;
+    font-size: 0.82rem;
+    color: var(--dim);
+    text-decoration: none;
+  }
+
+  .to-skills:hover { color: var(--accent); }
+
+  .blogs { margin: 1rem 0 0; font-size: 0.82rem; color: var(--dim); }
+
+  .skills-title,
+  .skills { scroll-margin-top: 6rem; }
+  .group.skills-title { margin-top: 3rem; }
+
+  .skills { margin: 0; }
+  .skills div { display: grid; grid-template-columns: 15rem 1fr; gap: 1rem; padding: 0.55rem 0; }
+  .skills div + div { border-top: 1px solid var(--line); }
+  .skills dt { font-weight: 700; }
+  .skills dd { margin: 0; white-space: pre-wrap; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html) { scroll-behavior: smooth; }
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    font-size: 1.5rem;
+    margin: 0 0 1rem;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.2rem;
+  }
+
+  .board :global(.half) { grid-column: span 6; }
+  .board :global(.five) { grid-column: span 5; }
+  .board :global(.third) { grid-column: span 4; }
+  .board :global(.tile) { --visual: 18rem; --visual-min: 18rem; --title: 1.3rem; }
+  /* The right-hand column: three parts to the first card, one to the small one under it. */
+  .stack {
+    grid-column: span 7;
+    display: grid;
+    grid-template-rows: 3fr 1fr;
+    gap: 1.2rem;
+  }
+
+  .stack :global(.brief) { --title: 1.05rem; }
+  .stack :global(.brief .sentence) { font-size: 0.85rem; }
+
+  /* Finished work is smaller. */
+  .board.small :global(.tile) { --visual: 13rem; --visual-min: 13rem; --title: 1.1rem; }
+
+  /* How fresh the current line is, in blue. */
+  .current :global(.now .ago) { color: #0a63cf; font-weight: 700; }
+
+  .badge {
+    position: absolute;
+    top: 0.8rem;
+    left: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9px;
+    background: #10233f;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  @media (max-width: 950px) {
+    .board.small :global(.third) { grid-column: span 6; }
+  }
+
+  @media (max-width: 800px) {
+    .skills div { grid-template-columns: 1fr; gap: 0.1rem; }
+    .board :global(.tile),
+    .board.small :global(.third),
+    .stack { grid-column: 1 / -1; }
+    .stack { grid-template-rows: none; }
+    .board :global(.tile) { --visual: 13rem; --visual-min: 13rem; }
+  }
+</style>

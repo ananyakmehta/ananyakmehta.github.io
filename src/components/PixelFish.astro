@@ -1,0 +1,29 @@
+---
+// One still clownfish from the tank's pixel art, facing right.
+const SPRITE = [
+  '......kkk.......',
+  '.....koowk......',
+  'kk..koowwkkkk...',
+  'kok.kowwooowwok.',
+  'koookowwooowweok',
+  'kok.kowwooowwok.',
+  'kk..koowwkkkk...',
+  '.....koowk......',
+  '......kkk.......',
+];
+interface Props {
+  width?: number;
+  color?: string;
+}
+// Green by default, the neuroscience color.
+const { width = 32, color = '#58bd74' } = Astro.props;
+const COLORS: Record<string, string> = { o: color, w: '#f1ece0', e: '#05080d', k: '#1f3326' };
+---
+
+<svg width={width} height={(width * 9) / 16} viewBox="0 0 16 9" shape-rendering="crispEdges" aria-hidden="true">
+  {
+    SPRITE.flatMap((row, y) =>
+      [...row].map((code, x) => code !== '.' && <rect x={x} y={y} width="1" height="1" fill={COLORS[code]} />)
+    )
+  }
+</svg>

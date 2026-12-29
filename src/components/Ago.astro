@@ -1,0 +1,18 @@
+---
+// "(today)", "(3 days ago)" and so on. Written when the site is built, then brought up to
+// date in the browser, so it keeps counting between builds.
+import { ago } from '../lib/ago';
+
+interface Props {
+  date: string; // YYYY-MM-DD
+}
+const { date } = Astro.props;
+---
+
+<span class="ago" data-date={date}>({ago(date)})</span>
+
+<script>
+  import { ago } from '../lib/ago';
+
+  document.querySelectorAll<HTMLElement>('.ago').forEach((el) => (el.textContent = `(${ago(el.dataset.date!)})`));
+</script>

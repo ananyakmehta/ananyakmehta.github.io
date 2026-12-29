@@ -1,0 +1,153 @@
+/* Two tones, each flat: deep navy for the home page's first screen, and a soft mid blue
+   (.sea) for the timeline and the project pages that are lists. */
+:root {
+  --bg: #0a1322;
+  --fg: #e9eff9;
+  --dim: #93a4bf;
+  --line: rgba(160, 195, 255, 0.15);
+  --card: #111f36;
+  --soft: #1a2b47;
+  --accent: #7fb0f0;
+  --page-bg: #0a1322;
+  --sea: #c8ddf2;
+}
+
+.sea,
+:root[data-tone='sea'] {
+  --bg: var(--sea);
+  --fg: #10233f;
+  --dim: #3d5275;
+  --line: rgba(16, 35, 63, 0.16);
+  --card: #f1f7fd;
+  --soft: #dbe9f8;
+  --accent: #1f5aa6;
+  --page-bg: var(--sea);
+  /* The project pages read these: very dark blue text, a lighter dark blue for the
+     technical details and mid blue wherever something is highlighted. */
+  --page-text: #0b1b3a;
+  --page-text-dim: #1c2f52;
+  --info-text: #33589a;
+  --link: #1f5aa6;
+  --link-hover: #123c75;
+  --rule: rgba(16, 35, 63, 0.18);
+}
+
+/* Field colours, used by the timeline only. Checked against --sea. */
+.f-teams { --c: #c2247a; --c-light: #f29bc9; }
+.f-neuro { --c: #1d7a3a; --c-light: #80cb95; }
+.f-bio { --c: #1168c4; --c-light: #74b4ee; }
+.f-aero { --c: #6b2fb3; --c-light: #b898e5; }
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body { line-height: 1.55; }
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2.25rem 2rem 4rem;
+}
+
+.page-title { font-size: clamp(2rem, 4vw, 2.9rem); }
+.title-block { margin-bottom: 2rem; width: fit-content; }
+
+.eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin: 0;
+}
+
+.panel {
+  position: relative;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 1.15rem 1.25rem;
+  color: var(--fg);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  padding: 0.45rem 1.05rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.btn:hover { transform: translateY(-2px); }
+.btn.solid { background: var(--fg); color: var(--bg); }
+
+/* A space kept for something not yet added. */
+.empty {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--dim);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 0.75rem;
+  min-height: 5rem;
+}
+
+.rise { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: var(--delay, 0s); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+}
+
+/* The red dot beside anything happening now. */
+.pulse-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: #ff5a5f;
+  vertical-align: 0.05em;
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  50% {
+    scale: 1.2;
+    box-shadow: 0 0 0 4px rgba(255, 90, 95, 0.25);
+  }
+}
+
+/* Changing pages: the old one fades out, then the new one fades in. Browsers without
+   cross-page view transitions simply switch. */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root) { animation: 0.18s ease-in both page-out; }
+::view-transition-new(root) { animation: 0.28s 0.14s ease-out both page-in; }
+
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot { animation: none; }
+  @view-transition { navigation: none; }
+}

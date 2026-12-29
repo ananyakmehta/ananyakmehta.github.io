@@ -1,0 +1,153 @@
+---
+// Potential flow past a two-element inverted wing over a ground line, worked out when the
+// site is built: a lumped-vortex lattice on the two camber lines, mirrored in the ground.
+// An illustration for the home page, not a result from any study.
+type P = [number, number];
+
+const elements = [
+  { chord: 1, le: [0, 0.36] as P, angle: 5, camber: 0.07, thick: 0.11 },
+  { chord: 0.46, le: [0.95, 0.485] as P, angle: 27, camber: 0.09, thick: 0.1 },
+];
+
+function place(e: (typeof elements)[number], s: number, offset = 0): P {
+  const x = s * e.chord;
+  const y = (-e.camber * 4 * s * (1 - s) + offset) * e.chord;
+  const a = (e.angle * Math.PI) / 180;
+  return [e.le[0] + x * Math.cos(a) - y * Math.sin(a), e.le[1] + x * Math.sin(a) + y * Math.cos(a)];
+}
+
+const vortices: P[] = [];
+const checks: { at: P; n: P }[] = [];
+const N = 14;
+for (const e of elements) {
+  for (let i = 0; i < N; i++) {
+    const a = place(e, i / N);
+    const b = place(e, (i + 1) / N);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    vortices.push(place(e, (i + 0.25) / N));
+    checks.push({ at: place(e, (i + 0.75) / N), n: [-(b[1] - a[1]) / len, (b[0] - a[0]) / len] });
+  }
+}
+
+// Velocity at p from a unit vortex at v and its mirror image below the ground.
+function induced(p: P, v: P, core = 0): P {
+  const one = (yv: number, sign: number): P => {
+    const dx = p[0] - v[0];
+    const dy = p[1] - yv;
+    const k = sign / (2 * Math.PI * (dx * dx + dy * dy + core * core));
+    return [-k * dy, k * dx];
+  };
+  const a = one(v[1], 1);
+  const b = one(-v[1], -1);
+  return [a[0] + b[0], a[1] + b[1]];
+}
+
+// No flow through either camber line: solve for the vortex strengths.
+const A = checks.map((c) => {
+  const row = vortices.map((v) => {
+    const u = induced(c.at, v);
+    return u[0] * c.n[0] + u[1] * c.n[1];
+  });
+  return [...row, -c.n[0]];
+});
+const size = A.length;
+for (let col = 0; col < size; col++) {
+  let pivot = col;
+  for (let r = col + 1; r < size; r++) if (Math.abs(A[r][col]) > Math.abs(A[pivot][col])) pivot = r;
+  [A[col], A[pivot]] = [A[pivot], A[col]];
+  for (let r = 0; r < size; r++) {
+    if (r === col) continue;
+    const f = A[r][col] / A[col][col];
+    for (let c = col; c <= size; c++) A[r][c] -= f * A[col][c];
+  }
+}
+const strength = A.map((row, i) => row[size] / row[i]);
+
+const velocity = (p: P): P =>
+  vortices.reduce<P>(
+    (sum, v, i) => {
+      const u = induced(p, v, 0.02);
+      return [sum[0] + strength[i] * u[0], sum[1] + strength[i] * u[1]];
+    },
+    [1, 0]
+  );
+
+const X0 = -0.45;
+const X1 = 1.85;
+const TOP = 1.45;
+const sx = (x: number) => ((x - X0) * 100).toFixed(1);
+const sy = (y: number) => ((TOP - y) * 100).toFixed(1);
+
+const lines = [0.045, 0.1, 0.16, 0.22, 0.27, 0.31, 0.35, 0.41, 0.48, 0.57, 0.68, 0.8, 0.93, 1.07, 1.22, 1.38].map((y0) => {
+  let p: P = [X0, y0];
+  const points = [p];
+  const near: number[] = [];
+  for (let i = 0; i < 400 && p[0] < X1; i++) {
+    const u = velocity(p);
+    const s = Math.hypot(u[0], u[1]);
+    if (p[0] > 0 && p[0] < 1.3) near.push(s);
+    const mid = velocity([p[0] + (0.01 * u[0]) / s, p[1] + (0.01 * u[1]) / s]);
+    const m = Math.hypot(mid[0], mid[1]);
+    p = [p[0] + (0.02 * mid[0]) / m, p[1] + (0.02 * mid[1]) / m];
+    points.push(p);
+  }
+  const speed = near.reduce((a, b) => a + b, 0) / (near.length || 1);
+  return {
+    d: 'M' + points.map(([x, y]) => `${sx(x)} ${sy(y)}`).join('L'),
+    // Faster air, faster dashes.
+    duration: (1.5 / speed).toFixed(2),
+  };
+});
+
+const outlines = elements.map((e) => {
+  const half = (s: number) =>
+    5 * e.thick * (0.2969 * Math.sqrt(s) - 0.126 * s - 0.3516 * s ** 2 + 0.2843 * s ** 3 - 0.1015 * s ** 4);
+  const stations = Array.from({ length: 31 }, (_, i) => (i / 30) ** 1.6);
+  const ring = [
+    ...stations.map((s) => place(e, s, half(s))),
+    ...[...stations].reverse().map((s) => place(e, s, -half(s))),
+  ];
+  return 'M' + ring.map(([x, y]) => `${sx(x)} ${sy(y)}`).join('L') + 'Z';
+});
+---
+
+<svg
+  class="flow"
+  viewBox={`0 0 ${(X1 - X0) * 100} ${TOP * 100 + 2}`}
+  preserveAspectRatio="xMidYMid meet"
+  role="img"
+  aria-label="Illustration of air flowing past a two-element wing close to the ground"
+>
+  {lines.map((l) => <path class="line" d={l.d} style={`animation-duration:${l.duration}s`} />)}
+  {outlines.map((d) => <path class="wing" d={d} />)}
+  <path class="ground" d={`M0 ${TOP * 100 + 1}H${(X1 - X0) * 100}`} />
+</svg>
+
+<style>
+  .flow {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--c, currentColor);
+    stroke-width: 0.9;
+    stroke-dasharray: 26 8;
+    opacity: 0.55;
+    animation: stream linear infinite;
+  }
+
+  @keyframes stream {
+    to { stroke-dashoffset: -34; }
+  }
+
+  .wing { fill: var(--fg); }
+  .ground { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .line { animation: none; }
+  }
+</style>
