@@ -24,7 +24,7 @@ export type State = 'now' | 'next' | 'done';
 export const STATUS: Record<'aello' | 'car', [State, string][]> = {
   aello: [
     ['now', 'Validation against wind tunnel data'],
-    ['next', 'Trust levels on every result'],
+    ['next', 'Evaluate trust levels on results'],
     ['done', 'Boundary-layer method for transition, separation and profile drag'],
     ['done', 'Sweeps, comparisons, figures and result files'],
     ['done', 'Panel method for one or several elements, in free air or over a moving ground'],
@@ -191,7 +191,7 @@ export const ENTRIES: Entry[] = [
     block: 'cad-car',
     href: '/experience/#car',
     summary:
-      'A long-term, self-directed project to design parts of an F1-style single seater, focusing on aerodynamic performance. I am building a parametric CAD environment to study vehicle layout, aerodynamics, interfaces and performance tradeoffs. Current work includes chassis-to-aero mounting concepts that account for load paths and subsystem interfaces. CFD and simplified physics models, including aello, are used to study aerodynamic sensitivity and guide early design decisions.',
+      'A long-term, self-directed project to design parts of an F1-style single seater, focusing on aerodynamic performance. I am building a parametric CAD environment to study vehicle layout, aerodynamics, interfaces and performance tradeoffs. CFD and simplified physics models, including aello, are used to study aerodynamic sensitivity and guide early design decisions.',
   },
   {
     id: 'jain',
