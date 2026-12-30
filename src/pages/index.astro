@@ -27,12 +27,6 @@ const photo = Object.values(
 <Layout title="Ananya Mehta" current="home">
   <main>
     <section class="landing">
-      <p class="happening">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <b>BREAKING NEWS:</b> exploring error prediction for{' '}
-        <a href={withBase('experience/#aello')}>aello</a>&nbsp; |&nbsp;
-        roughing out full car&nbsp; |&nbsp; hibernating :)
-      </p>
       <div class="bento">
         <div class="side left rise" style="--delay:0.1s">
           <Tile
@@ -133,17 +127,6 @@ const photo = Object.values(
     min-height: 40rem;
   }
 
-  /* One line of news above the board, as large as the small card titles. */
-  .happening {
-    flex: none;
-    margin: 1.2rem auto 0;
-    padding: 0 2rem;
-    text-align: center;
-    font-size: 1.02rem;
-  }
-
-  .happening a { text-decoration: underline; text-underline-offset: 3px; }
-
   .bento {
     flex: 1;
     display: grid;
@@ -240,7 +223,6 @@ const photo = Object.values(
   /* Short laptop windows: tighten so the tank stays on the first screen. */
   @media (max-height: 760px) and (min-width: 961px) {
     .landing { min-height: 34rem; }
-    .happening { margin-top: 0.7rem; font-size: 0.95rem; }
     .bento { padding-top: 0.6rem; gap: 0.75rem; }
     .side { gap: 0.75rem; padding: 1.1rem 0 0.5rem; }
     .duo { gap: 0.75rem; }

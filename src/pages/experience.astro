@@ -12,7 +12,7 @@ import LotteryVisual from '../components/LotteryVisual.astro';
 import { getBlockAsset, getBlockVideo } from '../lib/blockAssets';
 import { formatShortDateRange } from '../lib/dates';
 import { withBase } from '../lib/url';
-import { AELLO_SHORT, DESIGN_LOGS, LAI_NOTE, NCAN_TEXT, NOW, PAPER_URL, STATUS, TA_TEXT } from '../data/site';
+import { AELLO_SHORT, DESIGN_LOGS, LAI_NOTE, NCAN_TEXT, NOW, PAPER_URL, TA_TEXT } from '../data/site';
 
 const blocks = await getCollection('blocks');
 const project = (slug: string) => {
@@ -73,7 +73,6 @@ const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
         title="aello"
         sentence={AELLO_SHORT}
         now={NOW.aello}
-        status={STATUS.aello}
         pills={['Independent', 'Open-source Python library']}
         field="aero"
         log={DESIGN_LOGS.aello}
@@ -87,7 +86,6 @@ const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
         title={car.title}
         sentence={car.sentence}
         now={NOW.car}
-        status={STATUS.car}
         pills={['Independent']}
         field="aero"
         log={DESIGN_LOGS.car}
@@ -95,7 +93,7 @@ const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
         <CarVisual />
       </Tile>
         </div>
-        <p class="blogs">looking for a project page? check out their respective blogs!</p>
+        <p class="blogs">looking for a project page? check out their respective design logs!</p>
       </div>
     </section>
 
@@ -340,9 +338,6 @@ const walking = getBlockVideo('mobility-platform', 'walking-loop.mp4');
 
   /* Finished work is smaller. */
   .board.small :global(.tile) { --visual: 13rem; --visual-min: 13rem; --title: 1.1rem; }
-
-  /* How fresh the current line is, in blue. */
-  .current :global(.now .ago) { color: #0a63cf; font-weight: 700; }
 
   .badge {
     position: absolute;

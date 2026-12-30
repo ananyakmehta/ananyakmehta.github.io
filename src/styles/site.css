@@ -118,25 +118,6 @@ h3 {
   .rise { animation: none; }
 }
 
-/* The red dot beside anything happening now. */
-.pulse-dot {
-  display: inline-block;
-  width: 0.55rem;
-  height: 0.55rem;
-  margin-right: 0.5rem;
-  border-radius: 50%;
-  background: #ff5a5f;
-  vertical-align: 0.05em;
-  animation: pulse-dot 1.8s ease-in-out infinite;
-}
-
-@keyframes pulse-dot {
-  50% {
-    scale: 1.2;
-    box-shadow: 0 0 0 4px rgba(255, 90, 95, 0.25);
-  }
-}
-
 /* Changing pages: the old one fades out, then the new one fades in. Browsers without
    cross-page view transitions simply switch. */
 @view-transition { navigation: auto; }
@@ -148,6 +129,5 @@ h3 {
 @keyframes page-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse-dot { animation: none; }
   @view-transition { navigation: none; }
 }

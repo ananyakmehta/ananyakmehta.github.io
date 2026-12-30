@@ -1,8 +1,7 @@
 ---
 // A bento tile: the picture first, the words under it. The whole tile is one link; the
 // resource tabs sit above that link.
-import Ago from './Ago.astro';
-import { FIELDS, type Field, type State } from '../data/site';
+import { FIELDS, type Field } from '../data/site';
 
 export interface Resource {
   label: string;
@@ -15,7 +14,7 @@ interface Props {
   title: string;
   meta?: string;
   sentence?: string;
-  now?: { text: string; updated: string };
+  now?: string;
   /** A pill with `prize` has a red ribbon beside it. */
   pills?: (string | { text: string; prize: true })[];
   /** Shown as the last pill, in its timeline color. */
@@ -23,17 +22,14 @@ interface Props {
   resources?: Resource[];
   /** A line in very small type under the description. */
   note?: string;
-  /** A status list that scrolls, two entries at a time. */
-  status?: [State, string][];
   /** The design log's address; an empty string while there is none to open yet. */
   log?: string;
   class?: string;
 }
 
-const { href, id, title, meta, sentence, now, pills, field, resources, note, status, log, class: className } = Astro.props;
+const { href, id, title, meta, sentence, now, pills, field, resources, note, log, class: className } = Astro.props;
 // A tile with nothing in its picture slot is words only.
 const picture = Astro.slots.has('default');
-const STATES = { now: 'In progress', next: 'Next', done: 'Done' };
 ---
 
 <article id={id} class:list={['tile', className, { linked: href }]}>
@@ -52,20 +48,8 @@ const STATES = { now: 'In progress', next: 'Next', done: 'Done' };
     {
       now && (
         <p class="now">
-          <span>Currently working on:</span> {now.text} <Ago date={now.updated} />
+          <span>Currently working on:</span> {now}
         </p>
-      )
-    }
-    {
-      status && (
-        <ol class="status" tabindex="0" aria-label="Status; scroll for more">
-          {status.map(([state, text]) => (
-            <li class={state}>
-              <span>{STATES[state]}</span>
-              {text}
-            </li>
-          ))}
-        </ol>
       )
     }
     {
@@ -118,11 +102,11 @@ const STATES = { now: 'In progress', next: 'Next', done: 'Done' };
       log !== undefined &&
         (log ? (
           <a class="log" href={log} target="_blank" rel="noopener noreferrer">
-            Design log ↗
+            Ongoing design log ↗
           </a>
         ) : (
           <span class="log">
-            Design log <small>coming soon</small>
+            Ongoing design log <small>coming soon</small>
           </span>
         ))
     }
@@ -212,47 +196,6 @@ const STATES = { now: 'In progress', next: 'Next', done: 'Done' };
 
   .note { font-size: 0.68rem; line-height: 1.5; color: var(--dim); }
 
-  /* Two entries show; the rest scroll. The bar is always drawn, so that it is noticed. */
-  .status {
-    height: 7.6rem;
-    margin: 0.8rem 0 0;
-    padding: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scroll-snap-type: y mandatory;
-    list-style: none;
-    border-radius: 12px;
-    background: var(--soft);
-  }
-
-  .status::-webkit-scrollbar { width: 8px; }
-  .status::-webkit-scrollbar-thumb { border-radius: 8px; background: #8fb4e0; }
-
-  .status li {
-    position: relative;
-    height: 3.8rem;
-    overflow: hidden;
-    padding: 0.45rem 0.8rem 0 2.1rem;
-    scroll-snap-align: start;
-    font-size: 0.85rem;
-    line-height: 1.3;
-  }
-
-  .status li::before {
-    content: '';
-    position: absolute;
-    left: 0.75rem;
-    top: 0.65rem;
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .status li.now::before { background: transparent; border: 3px solid var(--accent); }
-  .status li.next::before { background: #a9c4e4; }
-  .status li span { display: block; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
-
   .log {
     position: relative;
     z-index: 1;
@@ -272,11 +215,6 @@ const STATES = { now: 'In progress', next: 'Next', done: 'Done' };
 
   a.log:hover { background: var(--accent); color: #fff; }
   .log small { font-size: 0.72rem; font-weight: 500; opacity: 0.75; }
-
-  @media (max-width: 500px) {
-    .status { height: 10rem; }
-    .status li { height: 5rem; }
-  }
 
   .pills .field > span {
     background: var(--c-light);
